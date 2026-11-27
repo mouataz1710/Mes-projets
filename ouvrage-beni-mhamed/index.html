@@ -25,6 +25,7 @@
   --sheet-line: #9fb3c2;
   --scene-bg: #dde6eb;
   --edge: #1b3550;
+  --ok: #2e7d4f;
   --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -33,14 +34,14 @@
   :root:not([data-theme="light"]) {
     --paper: #0b1218; --panel: #111b23; --ink: #e1e9ef; --muted: #8fa1b1; --line: #22313d;
     --accent: #3cb0dc; --accent-ink: #04131c; --accent-soft: #14303d; --tag: #ff7a6b; --prestress: #e467d4;
-    --sheet-line: #2c4152; --scene-bg: #0f1a22; --edge: #a9c4d8;
+    --sheet-line: #2c4152; --scene-bg: #0f1a22; --edge: #a9c4d8; --ok: #5cc28a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #0b1218; --panel: #111b23; --ink: #e1e9ef; --muted: #8fa1b1; --line: #22313d;
   --accent: #3cb0dc; --accent-ink: #04131c; --accent-soft: #14303d; --tag: #ff7a6b; --prestress: #e467d4;
-  --sheet-line: #2c4152; --scene-bg: #0f1a22; --edge: #a9c4d8;
+  --sheet-line: #2c4152; --scene-bg: #0f1a22; --edge: #a9c4d8; --ok: #5cc28a;
   color-scheme: dark;
 }
 html { height: 100%; box-sizing: border-box; }
@@ -150,21 +151,84 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
 .cube button:hover { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
 .cube .top { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
 .cube .ext { grid-column: 1 / -1; margin-top: 2px; }
-.info {
-  position: absolute; z-index: 5; top: 162px; right: 16px; width: min(350px, calc(100% - 32px));
-  max-height: calc(100% - 178px); overflow: auto;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(10, 30, 50, .16); padding: 12px 14px 14px;
+.drawer {
+  position: absolute; z-index: 6; top: 12px; right: 12px; bottom: 12px; width: min(580px, calc(100% - 24px));
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(10, 30, 50, .22); overflow: hidden;
 }
-.info-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.info-head button { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 5px; }
-.info-head button:hover { color: var(--ink); background: var(--accent-soft); }
-.info h3 { margin: 2px 0 10px; font: 600 21px/1.1 var(--font-display); text-wrap: balance; }
-.info dl { margin: 0; display: grid; gap: 6px; }
-.info dl div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; font-size: 13.5px; }
-.info dt { color: var(--muted); }
-.info dd { margin: 0; }
-.info-plans { margin: 12px 0 0; font: 500 12px/1.3 var(--font-mono); color: var(--accent); }
+.drawer.wide { left: 12px; width: auto; }
+.dr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 12px 14px 8px; }
+.dr-head h3 { margin: 2px 0 4px; font: 600 22px/1.1 var(--font-display); text-wrap: balance; }
+.dr-plans { margin: 0; font: 500 12px/1.3 var(--font-mono); color: var(--accent); }
+.dr-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.dr-actions button { border: 1px solid var(--line); background: var(--panel); color: var(--muted); height: 32px; min-width: 32px; padding: 0 9px; border-radius: 6px; cursor: pointer; font: 600 13px/1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.dr-actions button:hover { color: var(--ink); border-color: var(--accent); }
+.dr-actions button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+#dr-close { font-size: 20px; }
+.dr-tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.dr-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); padding: 10px 10px 8px; cursor: pointer; font: 600 14px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.dr-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.dr-tabs button:disabled { opacity: .4; cursor: default; }
+.dr-tabs button span { font: 500 11px/1 var(--font-mono); color: var(--accent); margin-left: 5px; }
+.dr-body { overflow: auto; overscroll-behavior: contain; padding: 14px 14px 22px; }
+.dr-desc { margin: 0 0 12px; font-size: 14px; line-height: 1.5; max-width: 68ch; }
+.kv { margin: 0 0 14px; display: grid; gap: 6px; }
+.kv div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; font-size: 13.5px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.dr-sub { margin: 18px 0 8px; font: 600 13px/1.1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.dr-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 7px 10px; cursor: pointer; font: 500 13px/1.2 var(--font-body); }
+.btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.path { margin: 0; font: 400 12px/1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+.thumb { display: grid; gap: 4px; align-content: start; text-align: left; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: zoom-in; color: var(--ink); min-width: 0; }
+.thumb:hover { border-color: var(--accent); }
+.thumb .ph { aspect-ratio: 4 / 3; background: #fff; border-radius: 4px; display: grid; place-items: center; overflow: hidden; }
+.thumb img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.thumb span { font-size: 12.5px; line-height: 1.3; }
+.thumb small { font: 500 11px/1 var(--font-mono); color: var(--accent); }
+.nm { margin-bottom: 24px; }
+.nm h4 { margin: 0 0 3px; font: 600 17px/1.15 var(--font-display); }
+.nm .note { margin: 0 0 8px; }
+.nm-filter { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; position: sticky; top: -14px; z-index: 2; background: var(--panel); padding-block: 6px; }
+.nm-filter input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: 400 14px var(--font-body); }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.nt th { background: var(--accent-soft); color: var(--ink); font: 600 11.5px/1.2 var(--font-body); text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.nt td { padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.nt td.n { text-align: right; font-family: var(--font-mono); font-size: 11.5px; white-space: nowrap; }
+.nt td.n small { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+.nt td.rep { font: 700 14px/1.1 var(--font-display); white-space: nowrap; }
+.nt tr.zone td { background: var(--paper); font: 600 12px/1.2 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-block: 6px; }
+.nt tfoot td { font-weight: 600; background: var(--paper); border-bottom: 0; }
+.nt .des { display: block; font: 400 11px/1.25 var(--font-body); color: var(--muted); max-width: 20ch; white-space: normal; margin-top: 2px; }
+.fac { border: 1px solid var(--line); background: #fff; padding: 3px; border-radius: 4px; cursor: zoom-in; display: inline-block; line-height: 0; }
+.fac:hover { border-color: var(--accent); }
+.spr { display: inline-block; background-repeat: no-repeat; }
+.recap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.recap span { font: 500 11.5px/1 var(--font-mono); padding: 5px 7px; border-radius: 5px; background: var(--paper); border: 1px solid var(--line); }
+.check { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+.check b { color: var(--ok); }
+.dossier { display: grid; gap: 4px; }
+.dossier h3 { margin: 8px 0 2px; font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.el-item { display: grid; gap: 3px; text-align: left; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; font: 500 13.5px/1.25 var(--font-body); }
+.el-item small { font: 400 11px/1.2 var(--font-mono); color: var(--muted); }
+.el-item:hover, .el-item[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.lx { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #0b141b; color: #e8eef3; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.lx-top { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+.lx-top > div:first-child { min-width: 0; }
+.lx-top h4 { margin: 2px 0 0; font: 600 18px/1.15 var(--font-display); text-wrap: balance; }
+.lx-top .eyebrow { color: #9fb3c2; }
+.lx-tools { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.lx-tools button { min-width: 36px; height: 34px; border: 1px solid #3a4c5c; background: #13202b; color: #e8eef3; border-radius: 6px; cursor: pointer; font: 600 15px/1 var(--font-display); padding: 0 10px; }
+.lx-tools button:hover { border-color: #3cb0dc; }
+.lx-tools button:disabled { opacity: .35; cursor: default; }
+.lx-tools span { font: 500 12px var(--font-mono); color: #9fb3c2; padding: 0 6px; min-width: 52px; text-align: center; }
+.lx-stage { position: relative; overflow: hidden; cursor: grab; touch-action: none; background: #0d1820; }
+.lx-stage.drag { cursor: grabbing; }
+#lx-view { position: absolute; left: 0; top: 0; transform-origin: 0 0; background-color: #fff; background-repeat: no-repeat; box-shadow: 0 0 0 1px #3a4c5c; }
 
 .cartouche {
   position: absolute; right: 16px; bottom: 16px; z-index: 2;
@@ -212,7 +276,10 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
   .cartouche { display: none; }
   .foot { max-width: calc(100% - 32px); }
   .foot .hint { display: none; }
-  .info { top: 60px; max-height: calc(100% - 76px); }
+  .drawer { position: fixed; z-index: 40; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 82%; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .drawer.wide { top: 0; height: auto; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); }
+  .dr-head, .dr-body { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+  .kv div { grid-template-columns: 118px minmax(0, 1fr); }
   .cube { display: none; }
   .modes { width: 100%; }
   .modes button { flex: 1; padding-inline: 6px; }
@@ -254,6 +321,11 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
           <button type="button" data-nav="autocad" aria-pressed="true">AutoCAD</button>
           <button type="button" data-nav="standard" aria-pressed="false">Standard</button>
         </div>
+      </section>
+
+      <section>
+        <h2>Dossier des éléments <small>fiche, détails, nomenclature</small></h2>
+        <div class="dossier" id="dossier"></div>
       </section>
 
       <section>
@@ -368,16 +440,22 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
         <button type="button" data-std="etendu" class="ext" title="Double-clic molette">Zoom étendu</button>
       </nav>
 
-      <div class="info" id="info" hidden>
-        <div class="info-head"><p class="eyebrow" id="info-kind">Élément</p><button type="button" id="info-close" aria-label="Fermer la fiche">×</button></div>
-        <h3 id="info-title"></h3>
-        <dl id="info-rows"></dl>
-        <p class="info-plans" id="info-plans"></p>
-      </div>
+      <aside class="drawer" id="drawer" hidden aria-labelledby="dr-title">
+        <header class="dr-head">
+          <div><p class="eyebrow" id="dr-kind">Élément</p><h3 id="dr-title"></h3><p class="dr-plans" id="dr-plans"></p></div>
+          <div class="dr-actions"><button type="button" id="dr-wide" aria-pressed="false" title="Agrandir la fiche">Agrandir</button><button type="button" id="dr-close" aria-label="Fermer la fiche">×</button></div>
+        </header>
+        <nav class="dr-tabs" role="tablist" aria-label="Contenu de la fiche">
+          <button type="button" role="tab" data-tab="fiche" aria-selected="true">Fiche</button>
+          <button type="button" role="tab" data-tab="details" aria-selected="false">Détails<span id="n-det"></span></button>
+          <button type="button" role="tab" data-tab="nomen" aria-selected="false">Nomenclature<span id="n-nom"></span></button>
+        </nav>
+        <div class="dr-body" id="dr-body" role="tabpanel"></div>
+      </aside>
 
       <div class="foot">
         <div class="chip" id="mode-note"></div>
-        <div class="chip hint" id="hint">Molette : zoom au curseur · clic molette + glisser : panoramique · Maj + clic molette : orbite 3D · double-clic molette : zoom étendu · clic : fiche</div>
+        <div class="chip hint" id="hint">Molette : zoom au curseur · clic molette + glisser : panoramique · Maj + clic molette : orbite 3D · double-clic molette : zoom étendu · clic : fiche et nomenclature</div>
       </div>
       <div class="cartouche" aria-hidden="true">
         <div class="c-main">Maquette 3D de l'ouvrage</div>
@@ -393,6 +471,18 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
   </main>
 </div>
 
+<div class="lx" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lx-title">
+  <div class="lx-top">
+    <div><p class="eyebrow" id="lx-plan"></p><h4 id="lx-title"></h4></div>
+    <div class="lx-tools">
+      <button type="button" id="lx-prev" aria-label="Vue précédente">‹</button><span id="lx-count"></span><button type="button" id="lx-next" aria-label="Vue suivante">›</button>
+      <button type="button" id="lx-out" aria-label="Dézoomer">−</button><button type="button" id="lx-fit">Ajuster</button><button type="button" id="lx-in" aria-label="Zoomer">+</button>
+      <button type="button" id="lx-close" aria-label="Fermer la visionneuse">×</button>
+    </div>
+  </div>
+  <div class="lx-stage" id="lx-stage"><div id="lx-view" role="img"></div></div>
+</div>
+<script src="elements/data.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -677,31 +767,31 @@ function addInstances(group, list, mat, info, cast = true) {
    Fiches descriptives
    ===================================================================== */
 const INFO = {
-  propre: (id) => ({ k: 'Fondations', t: `Béton de propreté — ${id}`, rows: [['Épaisseur', '0,10 m'], ['Classe', 'BPE']], plans: 'PE-04 · PE-05' }),
-  semelle: (P) => ({ k: 'Fondations', t: `Semelle de liaison — pile ${P.id}`, rows: [['Dimensions', '9,60 × 6,00 × 1,70 m'], ['Arase (Z2)', `${fr(P.z2, 3)} NGM`], ['Fond (Z3)', `${fr(P.z3, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA32 e = 0,16, 2 directions'], ['Nappe supérieure', 'HA25 e = 0,16, 2 directions'], ['Épingles', 'HA10 e = 0,32']], plans: 'PE-05 · PE-09' }),
-  pieuxPile: (P) => ({ k: 'Fondations', t: `Pieux forés — pile ${P.id}`, rows: [['Nombre', '6 pieux Ø1,20 m'], ['Longueur', `${fr(P.z3 - P.zp)} m`], ['Recépage / pointe', `${fr(P.z3, 3)} / ${fr(P.zp, 3)} NGM`], ['Entraxes', '3,60 m × 3,60 m'], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-05 · PE-08' }),
-  pieuxCulee: (C) => ({ k: 'Fondations', t: `Pieux forés — culée ${C.id}`, rows: [['Nombre', '5 pieux Ø1,20 m, entraxe 3,10 m'], ['Longueur', '15,00 m'], ['Recépage / pointe', `${fr(C.z2, 3)} / ${fr(C.z3, 3)} NGM`], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-04 · PE-08' }),
-  fut: (P) => ({ k: 'Appuis', t: `Fût de la pile ${P.id}`, rows: [['Section', 'creuse oblongue 3,50 × 2,35 m'], ['Parois', '0,40 m (R = 1,175 / 0,775 m)'], ['Hauteur', `6,00 m, de ${fr(P.z2, 3)} à ${fr(P.z1, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Verticales', 'HA20 sur 2 faces, e ≈ 0,11 à 0,18'], ['Cerces', 'HA12 e = 0,10 (zones d\'about) / 0,20'], ['Épingles', 'HA10']], plans: 'PE-05 · PE-09' }),
-  chevetre: (P) => ({ k: 'Appuis', t: `Chevêtre de la pile ${P.id}`, rows: [['Dimensions', '14,00 × 2,65 m'], ['Hauteur', '2,50 m en rive, 2,675 m dans l\'axe (évasement 1,50 m)'], ['Base (Z1)', `${fr(P.z1, 3)} NGM`], ['Appuis', P.double ? 'pile double : 2 lignes à ±0,65 m, joint de chaussée' : '2 lignes d\'appareils à ±0,625 m'], ['Béton', 'B30 (C30/37)'], ['Armatures', '24 HA32 en fibre sup., 24 HA25 en fibre inf.'], ['Cadres et peau', 'HA14 e = 0,25']], plans: 'PE-05 · PE-10' }),
-  butee: (id) => ({ k: 'Appuis', t: `Butées de sécurité — ${id}`, rows: [['Largeur', '1,401 m'], ['Hauteur', '0,62 à 0,64 m'], ['Contact', 'plaque d\'élastomère collée, 20 mm']], plans: 'PE-04 · PE-05' }),
-  appareils: (id, n) => ({ k: 'Appuis', t: `Appareils d'appui — ${id}`, rows: [['Nombre', `${n} appareils`], ['Type', 'élastomère fretté 350 × 450 × 7(12+4)'], ['Support', 'bossages en béton, platesformes de vérinage 400 × 400']], plans: 'PE-04 · PE-05' }),
-  chevCulee: (C) => ({ k: 'Appuis', t: `Chevêtre de la culée ${C.id}`, rows: [['Dimensions', '14,00 × 2,10 m, h = 1,50 à 1,675 m'], ['Assise des appareils (Z1)', `${fr(C.z1, 3)} NGM`], ['Base (Z2)', `${fr(C.z2, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Armatures', 'HA25 e = 0,10 sup. et inf., cadres HA10 e = 0,20']], plans: 'PE-04 · PE-11' }),
-  gardeGreve: (C) => ({ k: 'Appuis', t: `Mur garde-grève — ${C.id}`, rows: [['Épaisseur', '0,30 m, tête 0,73 m'], ['Hauteur', '≈ 2,47 m'], ['Joint', '70 mm avec l\'about du tablier'], ['Armatures', 'HA14 e = 0,10 verticales, HA14 e = 0,20 horizontales'], ['Corbeau', 'appui de la dalle de transition']], plans: 'PE-04 · PE-11' }),
-  murs: (C) => ({ k: 'Appuis', t: `Murs en retour — ${C.id}`, rows: [['Dimensions', '0,30 × 5,00 m'], ['Hauteur', 'variable, 0,50 à 3,97 m'], ['Armatures', 'HA12 e = 0,20 sur 2 faces']], plans: 'PE-04 · PE-11' }),
-  dalle: (C) => ({ k: 'Appuis', t: `Dalle de transition — ${C.id}`, rows: [['Dimensions', '13,00 × 3,00 × 0,30 m'], ['Pente', '5 %'], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA14 e = 0,15 et HA12 e = 0,15'], ['Nappe supérieure', 'HA10 e = 0,30'], ['Goujons', 'DX25, L = 0,40 m, e = 2,00 m']], plans: 'PE-04 · PE-12' }),
-  poutre: (k, j) => ({ k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, 0,40 m aux abouts'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
-  hourdis: (n) => ({ k: 'Tablier', t: `Hourdis — tablier ${n} (${n === 1 ? 'C0–P3' : 'P3–C5'})`, rows: [['Épaisseur', '0,20 m, dont prédalles de 60 mm'], ['Largeur', '14,00 m, dévers 2,5 % en toit'], ['Continuité', n === 1 ? 'dalles de continuité sur P1 et P2' : 'dalle de continuité sur P4'], ['Béton', 'B35'], ['Armatures', 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes'], ['Joints', 'culées et pile double P3']], plans: 'PE-06 · PE-16' }),
-  predalles: { k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Section', 'ép. 60 mm × 1,60 m, appui de 5 cm sur chaque table de poutre'], ['Courante', '1,000 m · 720 u · 10 HA10 e = 0,10 + 10 HA10 e = 0,15 + 40 boucles'], ['Intermédiaire', '0,910 m · 12 u · 9 HA10 + 10 HA10 + 36 boucles'], ['About', '0,660 m · 20 u · 6 HA10 + 10 HA10 + 24 boucles'], ['About', '0,430 m · 16 u · 4 HA10 + 10 HA10 + 16 boucles'], ['Connecteurs', 'boucles HA10 e = 0,20, liaison avec l\'hourdis coulé en place'], ['Rôle', 'coffrage perdu et nappe inférieure de l\'hourdis entre poutres'], ['Calepinage', 'simplifié : about 0,660 + 36 courantes + about 0,430 par travée et par baie']], plans: 'PE-06 · PE-16' },
-  entretoises: (k) => ({ k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,45 m'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces préfabriquées B45 et clavage coulé en place'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
-  chaussee: { k: 'Équipements', t: 'Chaussée sur ouvrage', rows: [['Profil', '2 × 3,50 m + 2 × 0,50 m + bandes cyclables 2 × 1,50 m'], ['Revêtement', 'enrobé 60 mm sur étanchéité 5 mm'], ['Dévers', '2,5 % en toit'], ['Pente', '0,50 %']], plans: 'PE-03 · PE-07' },
-  trottoirs: { k: 'Équipements', t: 'Trottoirs', rows: [['Largeur', '1,50 m, bordure T1 comprise'], ['Pente', '2 % vers la chaussée'], ['Réseaux', '5 fourreaux PVC Ø110 par trottoir']], plans: 'PE-07' },
-  corniches: { k: 'Équipements', t: 'Corniches préfabriquées', rows: [['Éléments', '1,215 m, béton armé'], ['Armatures', 'HA10 e = 0,08 et 0,20, HA8'], ['Rôle', 'larmier et support du garde-corps']], plans: 'PE-07' },
-  gardecorps: { k: 'Équipements', t: 'Garde-corps type S7', rows: [['Hauteur', '1,00 m'], ['Éléments', '2,45 m, barreaudage tous les 0,15 m'], ['Linéaire', '398 ml']], plans: 'PE-07' },
-  joints: { k: 'Équipements', t: 'Joints de chaussée', rows: [['Emplacements', 'culées C0, C5 et pile double P3'], ['Linéaire', '33 ml de chaussée + 9 ml de trottoir']], plans: 'PE-06 · PE-07' },
-  gargouilles: { k: 'Équipements', t: 'Gargouilles', rows: [['Nombre', '30, 15 par rive'], ['Rôle', 'évacuation des eaux de chaussée']], plans: 'PE-07' },
-  fourreaux: { k: 'Équipements', t: 'Fourreaux sous trottoir', rows: [['Nombre', '5 × PVC Ø110 par trottoir']], plans: 'PE-07' },
-  route: { k: 'Raccordements', t: 'Raccordement de la RP 1708', rows: [['Corps de chaussée', 'GNF 20 cm + GNB 15 cm'], ['Revêtement', 'enduit superficiel'], ['Accotements', 'MS 15 cm']], plans: 'PE-02' },
-  glissieres: { k: 'Raccordements', t: 'Glissières de sécurité GS2', rows: [['Linéaire', '960 ml à l\'avant-métré'], ['Implantation', 'accotements des raccordements']], plans: 'PE-07' },
+  propre: (id) => ({ el: id.startsWith('pile') ? 'pile-fut-semelle' : 'culee', k: 'Fondations', t: `Béton de propreté — ${id}`, rows: [['Épaisseur', '0,10 m'], ['Classe', 'BPE']], plans: 'PE-04 · PE-05' }),
+  semelle: (P) => ({ el: 'pile-fut-semelle', k: 'Fondations', t: `Semelle de liaison — pile ${P.id}`, rows: [['Dimensions', '9,60 × 6,00 × 1,70 m'], ['Arase (Z2)', `${fr(P.z2, 3)} NGM`], ['Fond (Z3)', `${fr(P.z3, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA32 e = 0,16, 2 directions'], ['Nappe supérieure', 'HA25 e = 0,16, 2 directions'], ['Épingles', 'HA10 e = 0,32']], plans: 'PE-05 · PE-09' }),
+  pieuxPile: (P) => ({ el: P.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4', k: 'Fondations', t: `Pieux forés — pile ${P.id}`, rows: [['Nombre', '6 pieux Ø1,20 m'], ['Longueur', `${fr(P.z3 - P.zp)} m`], ['Recépage / pointe', `${fr(P.z3, 3)} / ${fr(P.zp, 3)} NGM`], ['Entraxes', '3,60 m × 3,60 m'], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-05 · PE-08' }),
+  pieuxCulee: (C) => ({ el: 'pieux-culees', k: 'Fondations', t: `Pieux forés — culée ${C.id}`, rows: [['Nombre', '5 pieux Ø1,20 m, entraxe 3,10 m'], ['Longueur', '15,00 m'], ['Recépage / pointe', `${fr(C.z2, 3)} / ${fr(C.z3, 3)} NGM`], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-04 · PE-08' }),
+  fut: (P) => ({ el: 'pile-fut-semelle', k: 'Appuis', t: `Fût de la pile ${P.id}`, rows: [['Section', 'creuse oblongue 3,50 × 2,35 m'], ['Parois', '0,40 m (R = 1,175 / 0,775 m)'], ['Hauteur', `6,00 m, de ${fr(P.z2, 3)} à ${fr(P.z1, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Verticales', 'HA20 sur 2 faces, e ≈ 0,11 à 0,18'], ['Cerces', 'HA12 e = 0,10 (zones d\'about) / 0,20'], ['Épingles', 'HA10']], plans: 'PE-05 · PE-09' }),
+  chevetre: (P) => ({ el: 'pile-chevetre', k: 'Appuis', t: `Chevêtre de la pile ${P.id}`, rows: [['Dimensions', '14,00 × 2,65 m'], ['Hauteur', '2,50 m en rive, 2,675 m dans l\'axe (évasement 1,50 m)'], ['Base (Z1)', `${fr(P.z1, 3)} NGM`], ['Appuis', P.double ? 'pile double : 2 lignes à ±0,65 m, joint de chaussée' : '2 lignes d\'appareils à ±0,625 m'], ['Béton', 'B30 (C30/37)'], ['Armatures', '24 HA32 en fibre sup., 24 HA25 en fibre inf.'], ['Cadres et peau', 'HA14 e = 0,25']], plans: 'PE-05 · PE-10' }),
+  butee: (id) => ({ el: id.startsWith('pile') ? 'pile-chevetre' : 'culee', k: 'Appuis', t: `Butées de sécurité — ${id}`, rows: [['Largeur', '1,401 m'], ['Hauteur', '0,62 à 0,64 m'], ['Contact', 'plaque d\'élastomère collée, 20 mm']], plans: 'PE-04 · PE-05' }),
+  appareils: (id, n) => ({ el: 'appareils-appui', k: 'Appuis', t: `Appareils d'appui — ${id}`, rows: [['Nombre', `${n} appareils`], ['Type', 'élastomère fretté 350 × 450 × 7(12+4)'], ['Support', 'bossages en béton, platesformes de vérinage 400 × 400']], plans: 'PE-04 · PE-05' }),
+  chevCulee: (C) => ({ el: 'culee', k: 'Appuis', t: `Chevêtre de la culée ${C.id}`, rows: [['Dimensions', '14,00 × 2,10 m, h = 1,50 à 1,675 m'], ['Assise des appareils (Z1)', `${fr(C.z1, 3)} NGM`], ['Base (Z2)', `${fr(C.z2, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Armatures', 'HA25 e = 0,10 sup. et inf., cadres HA10 e = 0,20']], plans: 'PE-04 · PE-11' }),
+  gardeGreve: (C) => ({ el: 'culee', k: 'Appuis', t: `Mur garde-grève — ${C.id}`, rows: [['Épaisseur', '0,30 m, tête 0,73 m'], ['Hauteur', '≈ 2,47 m'], ['Joint', '70 mm avec l\'about du tablier'], ['Armatures', 'HA14 e = 0,10 verticales, HA14 e = 0,20 horizontales'], ['Corbeau', 'appui de la dalle de transition']], plans: 'PE-04 · PE-11' }),
+  murs: (C) => ({ el: 'culee', k: 'Appuis', t: `Murs en retour — ${C.id}`, rows: [['Dimensions', '0,30 × 5,00 m'], ['Hauteur', 'variable, 0,50 à 3,97 m'], ['Armatures', 'HA12 e = 0,20 sur 2 faces']], plans: 'PE-04 · PE-11' }),
+  dalle: (C) => ({ el: 'dalle-transition', k: 'Appuis', t: `Dalle de transition — ${C.id}`, rows: [['Dimensions', '13,00 × 3,00 × 0,30 m'], ['Pente', '5 %'], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA14 e = 0,15 et HA12 e = 0,15'], ['Nappe supérieure', 'HA10 e = 0,30'], ['Goujons', 'DX25, L = 0,40 m, e = 2,00 m']], plans: 'PE-04 · PE-12' }),
+  poutre: (k, j) => ({ el: 'poutre', k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, 0,40 m aux abouts'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
+  hourdis: (n) => ({ el: 'hourdis', k: 'Tablier', t: `Hourdis — tablier ${n} (${n === 1 ? 'C0–P3' : 'P3–C5'})`, rows: [['Épaisseur', '0,20 m, dont prédalles de 60 mm'], ['Largeur', '14,00 m, dévers 2,5 % en toit'], ['Continuité', n === 1 ? 'dalles de continuité sur P1 et P2' : 'dalle de continuité sur P4'], ['Béton', 'B35'], ['Armatures', 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes'], ['Joints', 'culées et pile double P3']], plans: 'PE-06 · PE-16' }),
+  predalles: { el: 'predalles', k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Section', 'ép. 60 mm × 1,60 m, appui de 5 cm sur chaque table de poutre'], ['Courante', '1,000 m · 720 u · 10 HA10 e = 0,10 + 10 HA10 e = 0,15 + 40 boucles'], ['Intermédiaire', '0,910 m · 12 u · 9 HA10 + 10 HA10 + 36 boucles'], ['About', '0,660 m · 20 u · 6 HA10 + 10 HA10 + 24 boucles'], ['About', '0,430 m · 16 u · 4 HA10 + 10 HA10 + 16 boucles'], ['Connecteurs', 'boucles HA10 e = 0,20, liaison avec l\'hourdis coulé en place'], ['Rôle', 'coffrage perdu et nappe inférieure de l\'hourdis entre poutres'], ['Calepinage', 'simplifié : about 0,660 + 36 courantes + about 0,430 par travée et par baie']], plans: 'PE-06 · PE-16' },
+  entretoises: (k) => ({ el: 'entretoises', k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,45 m'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces préfabriquées B45 et clavage coulé en place'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
+  chaussee: { el: 'ouvrage', k: 'Équipements', t: 'Chaussée sur ouvrage', rows: [['Profil', '2 × 3,50 m + 2 × 0,50 m + bandes cyclables 2 × 1,50 m'], ['Revêtement', 'enrobé 60 mm sur étanchéité 5 mm'], ['Dévers', '2,5 % en toit'], ['Pente', '0,50 %']], plans: 'PE-03 · PE-07' },
+  trottoirs: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Trottoirs', rows: [['Largeur', '1,50 m, bordure T1 comprise'], ['Pente', '2 % vers la chaussée'], ['Réseaux', '5 fourreaux PVC Ø110 par trottoir']], plans: 'PE-07' },
+  corniches: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Corniches préfabriquées', rows: [['Éléments', '1,215 m, béton armé'], ['Armatures', 'HA10 e = 0,08 et 0,20, HA8'], ['Rôle', 'larmier et support du garde-corps']], plans: 'PE-07' },
+  gardecorps: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Garde-corps type S7', rows: [['Hauteur', '1,00 m'], ['Éléments', '2,45 m, barreaudage tous les 0,15 m'], ['Linéaire', '398 ml']], plans: 'PE-07' },
+  joints: { el: 'joints', k: 'Équipements', t: 'Joints de chaussée', rows: [['Emplacements', 'culées C0, C5 et pile double P3'], ['Linéaire', '33 ml de chaussée + 9 ml de trottoir']], plans: 'PE-06 · PE-07' },
+  gargouilles: { el: 'assainissement', k: 'Équipements', t: 'Gargouilles', rows: [['Nombre', '30, 15 par rive'], ['Rôle', 'évacuation des eaux de chaussée']], plans: 'PE-07' },
+  fourreaux: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Fourreaux sous trottoir', rows: [['Nombre', '5 × PVC Ø110 par trottoir']], plans: 'PE-07' },
+  route: { el: 'ouvrage', k: 'Raccordements', t: 'Raccordement de la RP 1708', rows: [['Corps de chaussée', 'GNF 20 cm + GNB 15 cm'], ['Revêtement', 'enduit superficiel'], ['Accotements', 'MS 15 cm']], plans: 'PE-02' },
+  glissieres: { el: 'ouvrage', k: 'Raccordements', t: 'Glissières de sécurité GS2', rows: [['Linéaire', '960 ml à l\'avant-métré'], ['Implantation', 'accotements des raccordements']], plans: 'PE-07' },
 };
 const FAMS = {
   pieux: { label: 'Pieux', note: '16 HA25 filants, cerces HA20 e = 0,10 / 0,15 / 0,20, tubes d\'auscultation', plans: 'PE-08' },
@@ -782,7 +872,7 @@ function buildWater() {
   low.position.copy(W(92, 146.95, 0)); low.renderOrder = 2; G.water.add(low);
   const flood = new THREE.Mesh(new THREE.PlaneGeometry(250, 250).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3f7fa6, roughness: 0.2, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
   flood.position.copy(W(95, 151.14, 0)); flood.renderOrder = 2; G.flood.add(flood);
-  flood.userData.info = { k: 'Hydraulique', t: 'Crue centennale', rows: [['Débit de projet', 'Q100 = 566 m³/s'], ['PHE (régime modifié)', '151,14 NGM'], ['Vitesse', '2,39 m/s, régime fluvial'], ['Largeur au miroir', '162,39 m'], ['Affouillement', 'normal 1,10 m, local 2,20 m, total 3,30 m']], plans: 'Note de présentation, § 4.5 à 4.7' };
+  flood.userData.info = { el: 'ouvrage', k: 'Hydraulique', t: 'Crue centennale', rows: [['Débit de projet', 'Q100 = 566 m³/s'], ['PHE (régime modifié)', '151,14 NGM'], ['Vitesse', '2,39 m/s, régime fluvial'], ['Largeur au miroir', '162,39 m'], ['Affouillement', 'normal 1,10 m, local 2,20 m, total 3,30 m']], plans: 'Note de présentation, § 4.5 à 4.7' };
   pickables.push(flood);
   G.flood.visible = false;
 }
@@ -811,7 +901,7 @@ function buildRocks() {
   });
   im.computeBoundingSphere();
   im.castShadow = true; im.receiveShadow = true;
-  im.userData.info = { k: 'Protection', t: 'Tapis d\'enrochements', rows: [['Blocs', 'D50 = 200 mm, calibre 5 à 25 kg'], ['Emprise', '12,00 m autour des piles, talus des culées'], ['Filtre', 'géotextile 800 g/m²'], ['Volume', '515 m³ à l\'avant-métré']], plans: 'PE-03 · PE-17' };
+  im.userData.info = { el: 'ouvrage', k: 'Protection', t: 'Tapis d\'enrochements', rows: [['Blocs', 'D50 = 200 mm, calibre 5 à 25 kg'], ['Emprise', '12,00 m autour des piles, talus des culées'], ['Filtre', 'géotextile 800 g/m²'], ['Volume', '515 m³ à l\'avant-métré']], plans: 'PE-03 · PE-17' };
   G.rocks.add(im); pickables.push(im);
 }
 
@@ -1400,8 +1490,8 @@ const NAV_MAP = {
   standard: { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN },
 };
 const HINTS = {
-  autocad: 'Molette : zoom au curseur · clic molette + glisser : panoramique · Maj + clic molette : orbite 3D · double-clic molette : zoom étendu · clic : fiche',
-  standard: 'Glisser : orbite · clic droit : panoramique · molette : zoom au curseur · clic sur un élément : sa fiche',
+  autocad: 'Molette : zoom au curseur · clic molette + glisser : panoramique · Maj + clic molette : orbite 3D · double-clic molette : zoom étendu · clic : fiche et nomenclature',
+  standard: 'Glisser : orbite · clic droit : panoramique · molette : zoom au curseur · clic sur un élément : fiche et nomenclature',
 };
 let navMode = 'autocad';
 function setNav(n) {
@@ -1440,27 +1530,262 @@ async function applyView(name) {
    ===================================================================== */
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-let selected = null, downAt = null;
+let downAt = null;
 const visibleDeep = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
 const clipOK = (pt) => renderer.clippingPlanes.every((pl) => pl.distanceToPoint(pt) >= -1e-3);
-function clearSelection() {
-  if (selected && selected.userData.mat) { selected.material = selected.userData.mat; delete selected.userData.mat; }
-  selected = null; $('#info').hidden = true; req();
+
+/* ---------- Dossier des éléments (elements/data.js) ---------- */
+const DOSSIER = window.PONT_DOSSIER || null;
+const ELS = {};
+if (DOSSIER) for (const e of DOSSIER.elements) ELS[e.id] = e;
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (v, d = 2) => (v == null ? '' : fr(v, d));
+const nRows = (E) => (E ? E.nomenclatures.reduce((a, n) => a + n.rows.length, 0) : 0);
+
+let selected = [];
+function unhighlight() {
+  for (const o of selected) if (o.userData.mat) { o.material = o.userData.mat; delete o.userData.mat; }
+  selected = [];
 }
-function showInfo(info) {
-  $('#info-kind').textContent = info.k || 'Élément';
-  $('#info-title').textContent = info.t;
-  const dl = $('#info-rows'); dl.textContent = '';
-  for (const [k, v] of info.rows) { const d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; d.append(dt, dd); dl.append(d); }
-  $('#info-plans').textContent = info.plans ? `Plans : ${info.plans}` : '';
-  $('#info').hidden = false;
+function highlight(list) {
+  for (const o of list) {
+    if (o.userData.mat || o === G.flood.children[0]) continue;
+    o.userData.mat = o.material; o.material = HILITE; selected.push(o);
+  }
+  req();
 }
+function clearSelection() { unhighlight(); closeDrawer(); req(); }
+
+const DR = { el: null, info: null, tab: 'fiche', filter: '' };
+function openDrawer(o) {
+  Object.assign(DR, { el: null, info: null, tab: 'fiche', filter: '' }, o);
+  const E = ELS[DR.el];
+  $('#dr-kind').textContent = DR.info?.k || E?.group || 'Élément';
+  $('#dr-title').textContent = DR.info?.t || E?.name || '';
+  $('#dr-plans').textContent = E ? `Plans : ${E.plans.join(' · ')}` : (DR.info?.plans ? `Plans : ${DR.info.plans}` : '');
+  const nd = E ? E.details.length + E.planches.length : 0, nn = nRows(E);
+  $('#n-det').textContent = nd || ''; $('#n-nom').textContent = nn || '';
+  $('.dr-tabs [data-tab="details"]').disabled = !nd;
+  $('.dr-tabs [data-tab="nomen"]').disabled = !nn;
+  if ((DR.tab === 'details' && !nd) || (DR.tab === 'nomen' && !nn)) DR.tab = 'fiche';
+  $('#drawer').hidden = false;
+  $('.cube').hidden = true;
+  document.querySelectorAll('.el-item').forEach((b) => b.setAttribute('aria-current', String(b.dataset.el === DR.el)));
+  renderTab();
+}
+function closeDrawer() {
+  $('#drawer').hidden = true;
+  $('.cube').hidden = false;
+  document.querySelectorAll('.el-item').forEach((b) => b.setAttribute('aria-current', 'false'));
+}
+function renderTab() {
+  document.querySelectorAll('.dr-tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === DR.tab)));
+  const E = ELS[DR.el], body = $('#dr-body');
+  body.innerHTML = DR.tab === 'details' ? detailsHTML(E) : DR.tab === 'nomen' ? nomenHTML(E) : ficheHTML(E);
+  body.scrollTop = 0;
+  if (DR.tab === 'nomen') { $('#nm-q').value = DR.filter; applyFilter(); }
+}
+function ficheHTML(E) {
+  let h = '';
+  if (E && !DR.info) h += `<p class="dr-desc">${esc(E.desc)}</p>`;
+  const rows = [...(DR.info?.rows || []), ...(E && !DR.info ? E.facts : [])];
+  if (rows.length) h += `<dl class="kv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  if (!E) return h + (DOSSIER ? '' : '<p class="note">Le dossier des éléments (elements/data.js) n\'est pas chargé.</p>');
+  if (DR.info) h += `<p class="dr-sub">Élément du dossier</p><p class="dr-desc"><b>${esc(E.name)}</b>. ${esc(E.desc)}</p>`;
+  const nn = nRows(E);
+  h += `<div class="dr-links">${E.details.length ? `<button type="button" class="btn" data-go="details">Voir les ${E.details.length} vues de détail</button>` : ''}${nn ? `<button type="button" class="btn" data-go="nomen">Voir la nomenclature (${nn} repères)</button>` : ''}</div>`;
+  h += `<p class="dr-sub">Dans le dossier</p><p class="path">elements/${E.id}/README.md${E.nomenclatures.length ? `<br>elements/${E.id}/nomenclature.csv` : ''}<br>elements/${E.id}/details/ (${E.details.length} vues)${E.sprite ? `<br>elements/${E.id}/faconnage/ (croquis)` : ''}</p>`;
+  return h;
+}
+const gallery = (E) => [...E.details.map((d) => ({ ...d, kind: 'Vue de détail' })), ...E.planches.map((p) => ({ ...p, kind: 'Planche complète' }))];
+function detailsHTML(E) {
+  const g = gallery(E), nd = E.details.length;
+  const card = (d, i) => `<button type="button" class="thumb" data-lx="${i}"><span class="ph"><img loading="lazy" decoding="async" src="${esc(d.src)}" alt="${esc(d.title)}"></span><span>${esc(d.title)}</span><small>${esc(d.plan)}</small></button>`;
+  return `<div class="thumbs">${g.slice(0, nd).map(card).join('')}</div><p class="dr-sub">Planches complètes</p><div class="thumbs">${g.slice(nd).map((d, i) => card(d, i + nd)).join('')}</div>`;
+}
+function sprHTML(E, r, maxW = 118, maxH = 50) {
+  const [x, y, w, h] = r.sp, k = Math.min(maxW / w, maxH / h, 0.75);
+  return `<span class="spr" style="width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px;background-image:url('${E.sprite.src}');background-size:${(E.sprite.w * k).toFixed(2)}px ${(E.sprite.h * k).toFixed(2)}px;background-position:${(-x * k).toFixed(2)}px ${(-y * k).toFixed(2)}px"></span>`;
+}
+function nomenHTML(E) {
+  let h = '<div class="nm-filter"><input id="nm-q" type="search" placeholder="Filtrer : repère, diamètre (HA20) ou zone" aria-label="Filtrer la nomenclature" autocomplete="off"><button type="button" class="btn" id="nm-clear">Tout afficher</button></div>';
+  E.nomenclatures.forEach((nm, ti) => {
+    h += `<section class="nm"><h4>${esc(nm.title)}</h4><p class="note">Plan ${esc(nm.plan)}${nm.note ? ` · ${esc(nm.note)}` : ''}</p>`;
+    if (nm.kind === 'cables') {
+      const L = nm.rows.reduce((a, r) => a + r.L, 0), K = nm.rows.reduce((a, r) => a + r.kg, 0);
+      h += '<div class="tw"><table class="nt"><thead><tr><th>Câble</th><th>Type</th><th>Famille</th><th>Allong. G / D (mm)</th><th>L. dév. (m)</th><th>Masse (kg)</th></tr></thead><tbody>'
+        + nm.rows.map((r) => `<tr data-q="${r.n} ${r.type}"><td class="rep">${r.n}</td><td>${r.type}</td><td>${r.fam === 1 ? '1re' : '2e'}</td><td class="n">${r.gauche} / ${r.droit}</td><td class="n">${fr(r.L, 3)}</td><td class="n">${fr(r.kg, 1)}</td></tr>`).join('')
+        + `</tbody><tfoot><tr><td colspan="4">Total pour une poutre</td><td class="n">${fr(L, 3)}</td><td class="n">${fr(K, 1)}</td></tr></tfoot></table></div>`
+        + `<p class="check">Masse calculée avec 7 850 kg/m³ sur la section nominale des câbles. Pour 25 poutres : ${fr(K * 25 / 1000, 1)} t, <b>cohérent avec l'avant-métré (58 730 kg)</b>.</p>`;
+    } else {
+      const L = nm.rows.reduce((a, r) => a + (r.lt || 0), 0);
+      h += '<div class="tw"><table class="nt"><thead><tr><th>Rep.</th><th>Ø</th><th>Façonnage</th><th>Nombre</th><th>L. unit. (m)</th><th>L. totale (m)</th><th>Masse (kg)</th></tr></thead><tbody>';
+      let zone = null;
+      nm.rows.forEach((r, ri) => {
+        if (nm.zoned && r.zone !== zone) { zone = r.zone; h += `<tr class="zone"><td colspan="7">${esc(zone)}</td></tr>`; }
+        const q = `${r.rep} ${r.t}${r.d} ${r.zone || ''} ${r.des || ''}`.toUpperCase();
+        h += `<tr data-q="${esc(q)}"><td class="rep">${esc(r.rep)}${r.des ? `<span class="des">${esc(r.des)}</span>` : ''}</td><td>${r.t}${r.d}</td>`
+          + `<td>${r.sp && E.sprite ? `<button type="button" class="fac" data-t="${ti}" data-r="${ri}" aria-label="Agrandir le croquis du repère ${esc(r.rep)}">${sprHTML(E, r)}</button>` : ''}</td>`
+          + `<td class="n">${nf(r.pe, 0)} × ${nf(r.el, 0)}<small>= ${nf(r.tot, 0)}${r.esp ? ` · e ${nf(r.esp)}` : ''}</small>${r.man ? `<small>mandrin ${nf(r.man, 0)} cm</small>` : ''}</td><td class="n">${nf(r.lu)}${r.star ? '*' : ''}</td><td class="n"><b>${nf(r.lt)}</b></td><td class="n">${nf(r.kg, 1)}</td></tr>`;
+      });
+      h += `</tbody><tfoot><tr><td colspan="5">Total du tableau</td><td class="n">${fr(L)}</td><td class="n">${fr(nm.total_kg, 1)}</td></tr></tfoot></table></div>`;
+      h += `<div class="recap">${nm.recap.map((x) => `<span>${x.d} · ${fr(x.L)} m · ${fr(x.kg, 1)} kg</span>`).join('')}</div>`;
+      if (nm.mass_plan) {
+        const ok = Math.abs(nm.total_kg - nm.mass_plan) <= Math.max(2, nm.mass_plan * 0.002);
+        h += `<p class="check">Masse posée indiquée sur le plan : ${fr(nm.mass_plan, 0)} kg${ok ? ' · <b>concorde avec la somme des repères</b>' : ''}.</p>`;
+      }
+      if (nm.rows.some((r) => r.star)) h += '<p class="check">* longueur moyenne : cotes variables, à contrôler cours par cours.</p>';
+    }
+    h += '</section>';
+  });
+  return h;
+}
+function applyFilter() {
+  const inp = $('#nm-q'); if (!inp) return;
+  const q = inp.value.trim().toUpperCase(); DR.filter = q;
+  const words = q.split(/\s+/).filter(Boolean);
+  document.querySelectorAll('#dr-body tbody tr').forEach((tr) => {
+    if (tr.classList.contains('zone')) return;
+    const toks = (tr.dataset.q || '').split(/\s+/);
+    tr.hidden = words.length > 0 && !words.every((w) => toks.some((t) => t.startsWith(w)));
+  });
+  document.querySelectorAll('#dr-body tr.zone').forEach((z) => {
+    let n = z.nextElementSibling, any = false;
+    while (n && !n.classList.contains('zone')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+    z.hidden = !any;
+  });
+  document.querySelectorAll('#dr-body .nm').forEach((sec) => { const tb = sec.querySelector('tbody'); if (tb) sec.hidden = ![...tb.rows].some((r) => !r.hidden && !r.classList.contains('zone')); });
+}
+
+/* ---------- Visionneuse ---------- */
+const LX = { items: [], i: 0, s: 1, x: 0, y: 0, w: 1, h: 1, back: null };
+function openLightbox(items, i) {
+  LX.items = items; LX.i = Math.max(0, i); LX.back = document.activeElement;
+  $('#lightbox').hidden = false; showLx(); $('#lx-close').focus();
+}
+function closeLightbox() { $('#lightbox').hidden = true; LX.back?.focus?.(); }
+function stepLx(d) { if (LX.items.length < 2) return; LX.i = (LX.i + d + LX.items.length) % LX.items.length; showLx(); }
+function showLx() {
+  const it = LX.items[LX.i], v = $('#lx-view');
+  $('#lx-title').textContent = it.title;
+  $('#lx-plan').textContent = [it.plan, it.kind].filter(Boolean).join(' · ');
+  $('#lx-count').textContent = LX.items.length > 1 ? `${LX.i + 1} / ${LX.items.length}` : '';
+  $('#lx-prev').disabled = $('#lx-next').disabled = LX.items.length < 2;
+  LX.w = it.w; LX.h = it.h;
+  v.style.width = `${it.w}px`; v.style.height = `${it.h}px`;
+  v.style.backgroundImage = `url('${it.src}')`;
+  v.style.backgroundPosition = `${-(it.x || 0)}px ${-(it.y || 0)}px`;
+  v.style.backgroundSize = it.bw ? `${it.bw}px ${it.bh}px` : 'auto';
+  v.setAttribute('aria-label', it.title);
+  fitLx();
+}
+function fitLx() {
+  const st = $('#lx-stage'), W = st.clientWidth, H = st.clientHeight;
+  LX.s = Math.min((W - 32) / LX.w, (H - 32) / LX.h, LX.w < 400 ? 3 : 1.5);
+  LX.x = (W - LX.w * LX.s) / 2; LX.y = (H - LX.h * LX.s) / 2; applyLx();
+}
+function applyLx() { $('#lx-view').style.transform = `translate(${LX.x}px, ${LX.y}px) scale(${LX.s})`; }
+function zoomLx(f, cx, cy) {
+  const st = $('#lx-stage');
+  if (cx == null) { cx = st.clientWidth / 2; cy = st.clientHeight / 2; }
+  const ns = Math.min(10, Math.max(0.03, LX.s * f));
+  LX.x = cx - (cx - LX.x) * ns / LX.s; LX.y = cy - (cy - LX.y) * ns / LX.s; LX.s = ns; applyLx();
+}
+{
+  const st = $('#lx-stage'), pts = new Map(); let pinch = null;
+  st.addEventListener('wheel', (e) => { e.preventDefault(); const r = st.getBoundingClientRect(); zoomLx(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  st.addEventListener('pointerdown', (e) => {
+    st.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); st.classList.add('drag');
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  st.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { LX.x += e.clientX - prev[0]; LX.y += e.clientY - prev[1]; applyLx(); }
+    else if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = st.getBoundingClientRect();
+      zoomLx(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch = d;
+    }
+  });
+  const end = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) st.classList.remove('drag'); };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('dblclick', (e) => { const r = st.getBoundingClientRect(); zoomLx(2, e.clientX - r.left, e.clientY - r.top); });
+  $('#lx-prev').addEventListener('click', () => stepLx(-1));
+  $('#lx-next').addEventListener('click', () => stepLx(1));
+  $('#lx-in').addEventListener('click', () => zoomLx(1.4));
+  $('#lx-out').addEventListener('click', () => zoomLx(1 / 1.4));
+  $('#lx-fit').addEventListener('click', fitLx);
+  $('#lx-close').addEventListener('click', closeLightbox);
+  addEventListener('resize', () => { if (!$('#lightbox').hidden) fitLx(); });
+}
+
+/* ---------- Fiche : événements ---------- */
+$('#dr-close').addEventListener('click', clearSelection);
+$('#dr-wide').addEventListener('click', () => { const w = $('#drawer').classList.toggle('wide'); $('#dr-wide').setAttribute('aria-pressed', String(w)); $('#dr-wide').textContent = w ? 'Réduire' : 'Agrandir'; });
+document.querySelectorAll('.dr-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { DR.tab = b.dataset.tab; renderTab(); }));
+$('#dr-body').addEventListener('click', (e) => {
+  const E = ELS[DR.el];
+  const go = e.target.closest('[data-go]');
+  if (go) { DR.tab = go.dataset.go; renderTab(); return; }
+  const th = e.target.closest('[data-lx]');
+  if (th && E) { openLightbox(gallery(E), +th.dataset.lx); return; }
+  const fc = e.target.closest('.fac');
+  if (fc && E) {
+    const nm = E.nomenclatures[+fc.dataset.t], rows = nm.rows.filter((r) => r.sp);
+    const items = rows.map((r) => ({ src: E.sprite.src, x: r.sp[0], y: r.sp[1], w: r.sp[2], h: r.sp[3], bw: E.sprite.w, bh: E.sprite.h,
+      title: `Repère ${r.rep} · ${r.t}${r.d}${r.des ? ` · ${r.des}` : ''} · ${nf(r.tot, 0)} barres de ${nf(r.lu)} m`, plan: `Plan ${nm.plan}`, kind: 'Croquis de façonnage' }));
+    openLightbox(items, rows.indexOf(nm.rows[+fc.dataset.r]));
+    return;
+  }
+  if (e.target.id === 'nm-clear') { $('#nm-q').value = ''; applyFilter(); }
+});
+$('#dr-body').addEventListener('input', (e) => { if (e.target.id === 'nm-q') applyFilter(); });
+
+/* ---------- Liste du dossier et mise en évidence ---------- */
+function focusElement(id) {
+  const E = ELS[id]; if (!E) return;
+  unhighlight();
+  $('#panel').classList.remove('open'); $('#panel-toggle').setAttribute('aria-expanded', 'false');
+  if (id === 'precontrainte') { applyView('cables').then(() => openDrawer({ el: id })); return; }
+  const ms = pickables.filter((m) => m.userData.info?.el === id && m !== G.flood.children[0]);
+  highlight(ms);
+  if (ms.length) {
+    const box = new THREE.Box3(), sph = new THREE.Sphere(), v = new THREE.Vector3();
+    for (const m of ms) {
+      if (!m.isInstancedMesh && !m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      const bs = m.isInstancedMesh ? m.boundingSphere : m.geometry.boundingSphere;
+      if (!bs) continue;
+      box.expandByPoint(v.copy(bs.center).addScalar(bs.radius)); box.expandByPoint(v.copy(bs.center).subScalar(bs.radius));
+    }
+    box.getBoundingSphere(sph);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    if (dir.y < 0.2) { dir.y = 0.35; dir.normalize(); }
+    const dist = THREE.MathUtils.clamp(sph.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.85, 9, 520);
+    flyTo(sph.center.clone().addScaledVector(dir, dist), sph.center.clone());
+  }
+  openDrawer({ el: id });
+}
+function buildDossierList() {
+  const box = $('#dossier');
+  if (!DOSSIER) { box.innerHTML = '<p class="note">Le dossier des éléments n\'est pas chargé : le fichier elements/data.js doit se trouver à côté de la page.</p>'; return; }
+  const groups = {};
+  for (const e of DOSSIER.elements) (groups[e.group] ||= []).push(e);
+  box.innerHTML = Object.entries(groups).map(([g, list]) => `<h3>${esc(g)}</h3>` + list.map((e) => {
+    const nn = nRows(e);
+    return `<button type="button" class="el-item" data-el="${e.id}" aria-current="false"><span>${esc(e.name)}</span><small>${esc(e.plans.join(' · '))} · ${e.details.length} vues${nn ? ` · ${nn} repères` : ''}</small></button>`;
+  }).join('')).join('');
+  box.addEventListener('click', (ev) => { const b = ev.target.closest('.el-item'); if (b) focusElement(b.dataset.el); });
+}
+buildDossierList();
+
+/* ---------- Sélection dans la maquette ---------- */
 function steelInfo(sd) {
-  if (sd.fam === 'cables') return { k: 'Précontrainte', t: 'Câbles de précontrainte', rows: [['Par poutre', '5 câbles 7T15S (1re famille) + 3 câbles 9T15S (2e famille)'], ['Torons', 'T15S, 150 mm², FPRG 1 860 MPa'], ['Tension à l\'origine', '1 488 MPa'], ['Gaines', 'Ø65 mm (7T15S), Ø70 mm (9T15S)'], ['1re famille', 'ancrée aux abouts, tendue sur l\'aire de préfabrication (fc ≥ 44 MPa)'], ['2e famille', 'relevée en extrados à 22 gr, tendue après l\'hourdis (fc ≥ 30 MPa)'], ['Longueurs', '37,90 à 38,25 m ; 31,24 / 24,56 / 17,94 m']], plans: 'PE-13' };
+  if (sd.fam === 'cables') return { k: 'Précontrainte', t: 'Câbles de précontrainte', rows: [['Par poutre', '5 câbles 7T15S (1re famille) + 3 câbles 9T15S (2e famille)'], ['Torons', 'T15S, 150 mm², FPRG 1 860 MPa'], ['Tension à l\'origine', '1 488 MPa'], ['Gaines', 'Ø65 mm (7T15S), Ø70 mm (9T15S)'], ['1re famille', 'ancrée aux abouts, tendue sur l\'aire de préfabrication (fc ≥ 44 MPa)'], ['2e famille', 'relevée en extrados, tendue après l\'hourdis (fc ≥ 30 MPa)'], ['Longueurs', '37,90 à 38,25 m ; 31,24 / 24,56 / 17,94 m']], plans: 'PE-13' };
   const F = FAMS[sd.fam];
   const what = sd.d === 60 ? 'tube d\'auscultation Ø50/60' : sd.d === 114 ? 'tube de carottage Ø102/114' : `HA${sd.d}`;
   return { k: 'Armatures', t: `Ferraillage — ${F.label}`, rows: [['Barre pointée', what], ['Famille', F.note], ['Nuance', 'Fe E500 (HA), enrobage 3 à 7 cm']], plans: F.plans };
 }
+const FAM_EL = { semelles: 'pile-fut-semelle', futs: 'pile-fut-semelle', chevetres: 'pile-chevetre', culees: 'culee', poutres: 'poutre', cables: 'precontrainte', hourdis: 'hourdis', predalles: 'predalles', entretoises: 'entretoises' };
 function pick(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -1468,13 +1793,22 @@ function pick(e) {
   let hit = null;
   if (mode === 'ferraillage') hit = ray.intersectObjects(steelPick.filter(visibleDeep), false).find((h) => clipOK(h.point));
   if (!hit) hit = ray.intersectObjects(pickables.filter(visibleDeep), false).find((h) => clipOK(h.point));
-  clearSelection();
-  if (!hit) return;
+  unhighlight();
+  if (!hit) { closeDrawer(); req(); return; }
   const o = hit.object;
-  if (o.userData.steel) { showInfo(steelInfo(o.userData.steel)); return; }
-  if (!o.isInstancedMesh && o !== G.flood.children[0]) { o.userData.mat = o.material; o.material = HILITE; selected = o; }
-  showInfo(o.userData.info);
-  req();
+  if (o.userData.steel) {
+    const sd = o.userData.steel;
+    let el = FAM_EL[sd.fam];
+    if (sd.fam === 'pieux') {
+      const s = hit.point.x + X0, sp = SUP.reduce((a, b) => (Math.abs(b.s - s) < Math.abs(a.s - s) ? b : a));
+      el = sp.kind === 'culee' ? 'pieux-culees' : sp.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4';
+    }
+    openDrawer({ el, info: steelInfo(sd), tab: 'nomen', filter: sd.d && sd.d < 60 && sd.fam !== 'cables' ? `HA${sd.d}` : '' });
+    req();
+    return;
+  }
+  highlight([o]);
+  openDrawer({ el: o.userData.info?.el, info: o.userData.info });
 }
 let lastMid = 0;
 renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
@@ -1509,9 +1843,15 @@ $('#cut-x').addEventListener('change', (e) => { cutX.on = e.target.checked; appl
 $('#cut-t').addEventListener('change', (e) => { cutT.on = e.target.checked; applyCut(); });
 $('#cut-s').addEventListener('input', (e) => { cutX.s = +e.target.value; cutX.on = true; applyCut(); });
 $('#cut-tv').addEventListener('input', (e) => { cutT.t = +e.target.value; cutT.on = true; applyCut(); });
-$('#info-close').addEventListener('click', clearSelection);
 $('#panel-toggle').addEventListener('click', () => { const o = $('#panel').classList.toggle('open'); $('#panel-toggle').setAttribute('aria-expanded', String(o)); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { clearSelection(); $('#panel').classList.remove('open'); } });
+addEventListener('keydown', (e) => {
+  if (!$('#lightbox').hidden) {
+    if (e.key === 'Escape') closeLightbox(); else if (e.key === 'ArrowRight') stepLx(1); else if (e.key === 'ArrowLeft') stepLx(-1);
+    else if (e.key === '+' || e.key === '=') zoomLx(1.25); else if (e.key === '-') zoomLx(0.8);
+    return;
+  }
+  if (e.key === 'Escape') { clearSelection(); $('#panel').classList.remove('open'); }
+});
 
 function applyTheme() {
   const cs = getComputedStyle(document.documentElement);

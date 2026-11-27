@@ -1,0 +1,81 @@
+﻿Tableau;Zone;Repère;Type;Diamètre (mm);Par élément;Éléments;Total;Espacement (m);Longueur unitaire (m);Mandrin (cm);Longueur totale (m);Masse (kg);Cotes de façonnage;Croquis
+Nomenclature générale des aciers — une poutre;Zone 0 — partie centrale;1;HA;10;17;2;34;0,30;3,46;4,0;117,64;72,6;"0,41 + 0,82 + 0,16 + 0,74 + 0,16 + 0,82 + 0,41 ; plis à 146°";1.png
+Nomenclature générale des aciers — une poutre;Zone 0 — partie centrale;9;HA;10;17;4;68;0,30;2,79;4,0;189,72;117,1;0,18 + 0,19 + 2,14 + 0,19 + 0,18;9.png
+Nomenclature générale des aciers — une poutre;Zone 0 — partie centrale;17;HA;10;17;4;68;0,30;1,22;4,0;82,96;51,2;"0,21 + 0,62 + 0,39 ; plis à 135°";17.png
+Nomenclature générale des aciers — une poutre;Zone 0 — partie centrale;25;HA;10;17;2;34;0,30;1,34;4,0;45,56;28,1;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";25.png
+Nomenclature générale des aciers — une poutre;Zone 0 — partie centrale;25A;HA;10;17;2;34;0,30;1,40;4,0;47,60;29,4;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";25A.png
+Nomenclature générale des aciers — une poutre;Zone 0 — partie centrale;33;HA;10;17;2;34;0,30;2,83;4,0;96,22;59,4;"0,65 + 0,05 + 1,47 + 0,05 + 0,65 ; retours à 95°";33.png
+Nomenclature générale des aciers — une poutre;Zone A;2;HA;10;30;2;60;0,10;3,46;4,0;207,60;128,1;"0,41 + 0,82 + 0,16 + 0,74 + 0,16 + 0,82 + 0,41 ; plis à 146°";2.png
+Nomenclature générale des aciers — une poutre;Zone A;10;HA;10;30;4;120;0,10;2,79;4,0;334,80;206,6;0,18 + 0,19 + 2,14 + 0,19 + 0,18;10.png
+Nomenclature générale des aciers — une poutre;Zone A;18;HA;10;30;4;120;0,10;1,22;4,0;146,40;90,3;"0,21 + 0,62 + 0,39 ; plis à 135°";18.png
+Nomenclature générale des aciers — une poutre;Zone A;26;HA;10;30;2;60;0,10;1,35;4,0;81,00;50,0;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";26.png
+Nomenclature générale des aciers — une poutre;Zone A;26A;HA;10;30;2;60;0,10;1,40;4,0;84,00;51,8;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";26A.png
+Nomenclature générale des aciers — une poutre;Zone A;34;HA;10;30;2;60;0,10;2,83;4,0;169,80;104,8;"0,65 + 0,05 + 1,47 + 0,05 + 0,65 ; retours à 95°";34.png
+Nomenclature générale des aciers — une poutre;Zone B — sortie du câble 8;3;HA;14;11;2;22;0,10;3,43;7,0;75,46;91,2;"0,42 + 0,81 + 0,16 + 0,74 + 0,16 + 0,81 + 0,42 ; plis à 146°";3.png
+Nomenclature générale des aciers — une poutre;Zone B — sortie du câble 8;11;HA;14;11;4;44;0,10;2,60;7,0;114,40;138,2;0,26 + 0,19 + 1,83 + 0,19 + 0,26;11.png
+Nomenclature générale des aciers — une poutre;Zone B — sortie du câble 8;19;HA;10;11;4;44;0,10;1,22;4,0;53,68;33,1;"0,21 + 0,62 + 0,39 ; plis à 135°";19.png
+Nomenclature générale des aciers — une poutre;Zone B — sortie du câble 8;27;HA;10;11;2;22;0,10;1,35;4,0;29,70;18,3;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";27.png
+Nomenclature générale des aciers — une poutre;Zone B — sortie du câble 8;27A;HA;10;11;2;22;0,10;1,40;4,0;30,80;19,0;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";27A.png
+Nomenclature générale des aciers — une poutre;Zone B — sortie du câble 8;35;HA;10;11;2;22;0,10;3,00;4,0;66,00;40,7;"0,05 + 0,39 + 0,60 + 0,50 + 0,50 + 0,59 + 0,39 + 0,05 ; plis 135° et 95°";35.png
+Nomenclature générale des aciers — une poutre;Zone C;4;HA;10;22;2;44;0,10;3,48;4,0;153,12;94,5;0,40÷0,42 + 0,82÷0,84 + 0,16 + 0,74 + 0,16 + 0,82÷0,84 + 0,40÷0,42;4.png
+Nomenclature générale des aciers — une poutre;Zone C;12;HA;10;22;4;88;0,10;2,80;4,0;246,40;152,0;0,18 + 0,18÷0,22 + 2,14 + 0,18÷0,22 + 0,18;12.png
+Nomenclature générale des aciers — une poutre;Zone C;20;HA;10;22;4;88;0,10;1,23;4,0;108,24;66,8;"0,23 + 0,62 + 0,39 ; plis à 135°";20.png
+Nomenclature générale des aciers — une poutre;Zone C;28;HA;10;22;2;44;0,10;1,34;4,0;58,96;36,4;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";28.png
+Nomenclature générale des aciers — une poutre;Zone C;28A;HA;10;22;2;44;0,10;1,40;4,0;61,60;38,0;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";28A.png
+Nomenclature générale des aciers — une poutre;Zone C;36;HA;10;22;2;44;0,10;2,83;4,0;124,52;76,8;"0,65 + 0,05 + 1,47 + 0,05 + 0,65 ; retours à 95°";36.png
+Nomenclature générale des aciers — une poutre;Zone D — sortie du câble 7;5;HA;14;11;2;22;0,10;3,44;7,0;75,68;91,4;0,37÷0,39 + 0,84÷0,87 + 0,16 + 0,74 + 0,16 + 0,84÷0,87 + 0,37÷0,39;5.png
+Nomenclature générale des aciers — une poutre;Zone D — sortie du câble 7;13;HA;14;11;4;44;0,10;2,67;7,0;117,48;141,9;0,26 + 0,22÷0,24 + 1,83 + 0,22÷0,24 + 0,26;13.png
+Nomenclature générale des aciers — une poutre;Zone D — sortie du câble 7;21;HA;10;11;4;44;0,10;1,24;4,0;54,56;33,7;"0,22 + 0,64 + 0,39 ; plis à 135°";21.png
+Nomenclature générale des aciers — une poutre;Zone D — sortie du câble 7;29;HA;10;11;2;22;0,10;1,34;4,0;29,48;18,2;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";29.png
+Nomenclature générale des aciers — une poutre;Zone D — sortie du câble 7;29A;HA;10;11;2;22;0,10;1,40;4,0;30,80;19,0;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";29A.png
+Nomenclature générale des aciers — une poutre;Zone D — sortie du câble 7;37;HA;10;11;2;22;0,10;3,01;4,0;66,22;40,9;"0,05 + 0,38 + 0,60 + 0,51 + 0,50 + 0,60 + 0,40 + 0,05 ; sommet à 91°";37.png
+Nomenclature générale des aciers — une poutre;Zone E;6;HA;10;22;2;44;0,10;3,47;4,0;152,68;94,2;"0,34÷0,37 + 0,86÷0,90 + 0,16 + 0,74 + 0,16 + 0,87÷0,90 + 0,34÷0,37 ; plis à 147°";6.png
+Nomenclature générale des aciers — une poutre;Zone E;14;HA;10;22;4;88;0,10;2,92;4,0;256,96;158,5;0,18 + 0,24÷0,27 + 2,14 + 0,24÷0,27 + 0,18;14.png
+Nomenclature générale des aciers — une poutre;Zone E;22;HA;10;22;4;88;0,10;1,24;4,0;109,12;67,3;"0,21 + 0,66 + 0,39 ; plis à 135°";22.png
+Nomenclature générale des aciers — une poutre;Zone E;30;HA;10;22;2;44;0,10;1,34;4,0;58,96;36,4;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";30.png
+Nomenclature générale des aciers — une poutre;Zone E;30A;HA;10;22;2;44;0,10;1,40;4,0;61,60;38,0;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";30A.png
+Nomenclature générale des aciers — une poutre;Zone E;38;HA;10;22;2;44;0,10;2,83;4,0;124,52;76,8;"0,65 + 0,05 + 1,47 + 0,05 + 0,65 ; retours à 95°";38.png
+Nomenclature générale des aciers — une poutre;Zone F — sortie du câble 6;7;HA;14;11;2;22;0,10;3,46;7,0;76,12;92,0;"0,35 + 0,90 + 0,16 + 0,74 + 0,16 + 0,90 + 0,35 ; plis à 146°";7.png
+Nomenclature générale des aciers — une poutre;Zone F — sortie du câble 6;15;HA;14;11;4;44;0,10;2,79;7,0;122,76;148,3;0,26 + 0,28÷0,29 + 1,83 + 0,28÷0,29 + 0,26;15.png
+Nomenclature générale des aciers — une poutre;Zone F — sortie du câble 6;23;HA;10;11;4;44;0,10;1,37;4,0;60,28;37,2;"0,30 + 0,68 + 0,39 ; plis à 135°";23.png
+Nomenclature générale des aciers — une poutre;Zone F — sortie du câble 6;31;HA;10;11;2;22;0,10;1,34;4,0;29,48;18,2;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";31.png
+Nomenclature générale des aciers — une poutre;Zone F — sortie du câble 6;31A;HA;10;11;2;22;0,10;1,40;4,0;30,80;19,0;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";31A.png
+Nomenclature générale des aciers — une poutre;Zone F — sortie du câble 6;39;HA;10;11;2;22;0,10;2,99;4,0;65,78;40,6;"0,05 + 0,39 + 0,60 + 0,50 + 0,50 + 0,59 + 0,39 + 0,05 ; plis 135° et 95°";39.png
+Nomenclature générale des aciers — une poutre;Zone G — about;8;HA;14;32;2;64;0,10;3,48;7,0;222,72;269,0;"0,31 + 0,95 + 0,16 + 0,74 + 0,16 + 0,95 + 0,31 ; plis à 146°";8.png
+Nomenclature générale des aciers — une poutre;Zone G — about;16;HA;14;32;4;128;0,10;3,20;7,0;409,60;494,8;0,26 + 0,34 + 2,14 + 0,34 + 0,26;16.png
+Nomenclature générale des aciers — une poutre;Zone G — about;16A;HA;14;4;2;8;0,10;3,00;7,0;24,00;29,0;0,26 + 0,34 + 1,94 + 0,34 + 0,26;16A.png
+Nomenclature générale des aciers — une poutre;Zone G — about;24;HA;10;32;4;128;0,10;1,38;4,0;176,64;109,0;"0,27 + 0,73 + 0,39 ; plis à 135°";24.png
+Nomenclature générale des aciers — une poutre;Zone G — about;32;HA;10;32;2;64;0,10;1,34;4,0;85,76;52,9;"Cadre fermé 0,33 / 0,27 / 0,32 / 0,23 ; crochets 2 × 0,13 à 135°";32.png
+Nomenclature générale des aciers — une poutre;Zone G — about;32A;HA;10;32;2;64;0,10;1,40;4,0;89,60;55,3;"Cadre fermé 0,32 / 0,27 / 0,32 / 0,29 ; crochets 2 × 0,13 à 135°";32A.png
+Nomenclature générale des aciers — une poutre;Zone G — about;40;HA;10;32;2;64;0,10;2,83;4,0;181,12;111,8;"0,64 + 0,05 + 1,47 + 0,05 + 0,65 ; retours à 95°";40.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;42a;HA;16;5;2;10;;12,00;;120,00;189,4;Droite 12,00;42a.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;42b;HA;16;5;2;10;;2,61;;26,10;41,2;2,35 + crochet 0,25 à 135°;42b.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;43;HA;16;5;1;5;;12,00;;60,00;94,7;Droite 12,00;43.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;44;HA;10;4;6;24;;12,00;;288,00;177,7;Droite 12,00;44.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;45;HA;10;4;2;8;;3,34;;26,72;16,5;Droite 3,34;45.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;46;HA;10;8;4;32;;11,23;4,0;359,36;221,7;0,18 (retour 180°) + 0,87 + 9,55 + 0,65 (pli 179°);46.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;47;HA;10;8;2;16;;12,00;;192,00;118,5;Droite 12,00;47.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;48;HA;10;8;2;16;;5,20;;83,20;51,3;Droite 5,20;48.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;49a;HA;10;5;1;5;;12,00;;60,00;37,0;Droite 12,00;49a.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;49b;HA;10;5;1;5;;6,44;;32,20;19,9;Droite 6,44;49b.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;50;HA;10;5;4;20;;2,24;;44,80;27,6;Droite 2,24;50.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;51;HA;10;5;2;10;;2,26;;22,60;13,9;Droite 2,26;51.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;52a;HA;10;18;2;36;;12,00;;432,00;266,5;Droite 12,00;52a.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;52b;HA;10;6;2;12;;3,34;;40,08;24,7;Droite 3,34;52b.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;53a;HA;10;6;3;18;;12,00;;216,00;133,3;Droite 12,00;53a.png
+Nomenclature générale des aciers — une poutre;Filants longitudinaux — toute la longueur;53b;HA;10;2;3;6;;3,34;;20,04;12,4;Droite 3,34;53b.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;56;HA;10;8;16;128;;1,29;4,0;165,12;101,9;Cadre fermé 0,24 × 0,31;56.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;57;DX;10;2;10;20;;1,77;3,0;35,40;21,8;"Branches 0,27 / 0,28 / 0,28 ; paliers 0,05 / 0,06 / 0,10";57.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;58;HA;12;6;2;12;;1,09;5,0;13,08;11,6;"0,30 + 0,32 + 0,50 ; plis à 139° et 104°";58.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;59;HA;12;6;2;12;;0,76;5,0;9,12;8,1;"0,29 + 0,48 ; pli à 144°";59.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;60;HA;12;6;2;12;;0,80;5,0;9,60;8,5;"0,30 + 0,50 ; pli à 160°";60.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;61;HA;12;6;2;12;;0,80;5,0;9,60;8,5;"0,30 + 0,50 ; pli à 168°";61.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;62;HA;12;6;2;12;;0,87;5,0;10,44;9,3;"0,50 + 0,40 ; pli à 89°";62.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;63;HA;10;4;4;16;;2,33;4,0;37,28;23,0;1,92 + retour 0,43;63.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;65;DX;10;1;2;2;;3,19;6,0;6,38;3,9;"Serpentin Ø 0,06 ; 0,43 × 0,39";65.png
+Nomenclature générale des aciers — une poutre;Abouts — ancrages des câbles 1 à 5 et appuis;66;DX;10;1;2;2;;3,37;6,0;6,74;4,2;"Serpentin Ø 0,06 ; 0,36 × 0,49";66.png
+Nomenclature générale des aciers — une poutre;Encoches — ancrages des câbles relevés 6, 7 et 8;54;HA;12;4;6;24;;1,41;5,0;33,84;30,0;"0,80 + 0,63 ; pli à 97°";54.png
+Nomenclature générale des aciers — une poutre;Encoches — ancrages des câbles relevés 6, 7 et 8;55;HA;12;4;6;24;;1,24;5,0;29,76;26,4;"0,74 + 0,51 ; pli à 155°";55.png
+Nomenclature générale des aciers — une poutre;Encoches — ancrages des câbles relevés 6, 7 et 8;57A;DX;10;2;6;12;;2,06;4,0;24,72;15,3;"Branches 0,25 / 0,24 ; paliers 0,03 / 0,02 / 0,10";57A.png
+Nomenclature générale des aciers — une poutre;Encoches — ancrages des câbles relevés 6, 7 et 8;64a;HA;25;4;2;8;;12,00;;96,00;370,0;Droite 12,00;64a.png
+Nomenclature générale des aciers — une poutre;Encoches — ancrages des câbles relevés 6, 7 et 8;64b;HA;25;4;2;8;;2,95;;23,60;91,0;Droite 2,95;64b.png

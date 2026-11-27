@@ -1,16 +1,48 @@
-# Pont sur l'oued Beni M'hamed — maquette 3D
+# Pont sur l'oued Beni M'hamed — maquette 3D et dossier des éléments
 
-Page HTML autonome (`index.html`) présentant en 3D l'ouvrage d'art de la RP 1708 au PK 23+800
-(province de Taroudant), reconstitué d'après le dossier d'exécution (plans PE-03 à PE-17, notes de calcul).
+Ouvrage d'art de la RP 1708 au PK 23+800 (province de Taroudant), reconstitué d'après le dossier
+d'exécution (plans PE-03 à PE-17, notes de calcul).
 
-- **Rendu** : structure complète (pieux, semelles, piles à fût creux, culées, 25 poutres VIPP, hourdis, prédalles, entretoises, équipements, terrain et oued).
+## Contenu
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | Maquette 3D interactive (structure, coffrage, ferraillage, précontrainte) |
+| `elements/` | Dossier des éléments : une fiche par élément avec ses vues de détail et sa nomenclature |
+| `Fiche_reception_ferraillage_poutres_VIPP.docx` | Fiche de réception du ferraillage des poutres |
+
+## Maquette 3D
+
+- **Rendu** : pieux, semelles, piles à fût creux, culées, 25 poutres VIPP, hourdis, prédalles, entretoises, équipements, terrain et oued.
 - **Coffrage** : arêtes de coffrage, cotes en mètres et niveaux NGM.
-- **Ferraillage** : armatures par élément (teinte selon le diamètre) et 8 câbles de précontrainte par poutre.
-- Coupes transversale et longitudinale, vues prédéfinies, fiche technique au clic sur chaque élément.
-- Détail des prédalles : 4 types, armatures HA10 et connecteurs en boucle.
-- Navigation souris façon AutoCAD : molette = zoom au curseur, clic molette = panoramique,
-  Maj + clic molette = orbite 3D, double-clic molette = zoom étendu ; cube des vues standard
-  (Haut, Avant, Arrière, Gauche, Droite, isométriques). Mode « Standard » disponible.
+- **Ferraillage** : armatures teintées selon le diamètre et 8 câbles de précontrainte par poutre.
+- **Clic sur un élément** : fiche en trois onglets.
+  - *Fiche* : caractéristiques de l'élément.
+  - *Détails* : vues extraites des plans et planches complètes, avec visionneuse zoomable.
+  - *Nomenclature* : repères avec croquis de façonnage, nombres, longueurs, masses et récapitulatif par diamètre.
+- **Clic sur une barre** en mode Ferraillage : nomenclature de l'élément filtrée sur le diamètre de la barre.
+- **Liste « Dossier des éléments »** dans le panneau : ouvre la fiche et met l'élément en évidence dans la maquette.
+- **Navigation souris façon AutoCAD** :
+  - molette : zoom au curseur ;
+  - clic molette : panoramique ;
+  - Maj + clic molette : orbite ;
+  - double-clic molette : zoom étendu ;
+  - cube des vues standard.
 
-Ouvrir `index.html` dans un navigateur récent (connexion internet nécessaire pour charger three.js depuis jsDelivr).
-Les façonnages d'armatures sont simplifiés : la maquette est un support de lecture, pas un plan d'exécution.
+## Dossier des éléments (`elements/`)
+
+Chaque sous-dossier contient :
+
+- `README.md` : description, vues de détail et nomenclature illustrée.
+- `nomenclature.csv` : séparateur `;`, décimales à virgule.
+- `details/` : vues extraites des plans.
+- `faconnage/` : croquis de façonnage de chaque repère.
+
+Les planches complètes sont dans `elements/_planches/`.
+
+Les nomenclatures ont été lues sur les plans par reconnaissance de caractères, puis contrôlées ligne par ligne
+(nombre × longueur unitaire = longueur totale). Elles ont aussi été recoupées avec le récapitulatif des aciers
+de chaque planche : longueurs par diamètre et masse posée concordent.
+
+Ouvrir `index.html` dans un navigateur récent, depuis ce dossier (connexion internet nécessaire pour three.js).
+Les façonnages d'armatures de la maquette 3D sont simplifiés : elle sert de support de lecture, pas de plan d'exécution.
