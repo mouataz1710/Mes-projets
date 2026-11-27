@@ -90,6 +90,7 @@ button:focus-visible, input:focus-visible, .seg button:focus-visible { outline: 
   font: 500 13px/1.2 var(--font-body);
 }
 .views button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.views button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .chk { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 9px; align-items: start; padding-block: 4px; cursor: pointer; font-size: 14px; }
 .chk input { margin: 3px 0 0; width: 15px; height: 15px; accent-color: var(--accent); }
 .chk small { grid-column: 2; color: var(--muted); font-size: 12px; line-height: 1.3; }
@@ -234,6 +235,7 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
           <button type="button" data-view="coupe">Coupe en travée</button>
           <button type="button" data-view="cables">Câbles et ancrages</button>
           <button type="button" data-view="chevetre">Chevêtre ferraillé</button>
+          <button type="button" data-view="predalles">Prédalles et connecteurs</button>
         </div>
       </section>
 
@@ -265,6 +267,7 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
         <label class="chk"><input type="checkbox" data-fam="poutres" checked><span>Poutres</span><small>étriers HA10/HA14, filants, aciers de peau</small></label>
         <label class="chk"><input type="checkbox" data-fam="cables" checked><span>Précontrainte</span><small>5 × 7T15S + 3 × 9T15S par poutre</small></label>
         <label class="chk"><input type="checkbox" data-fam="hourdis" checked><span>Hourdis</span><small>HA16 e = 0,10, HA14 e = 0,15, 2 nappes</small></label>
+        <label class="chk"><input type="checkbox" data-fam="predalles" checked><span>Prédalles</span><small>HA10 e = 0,10 et 0,15, connecteurs en boucle e = 0,20</small></label>
         <label class="chk"><input type="checkbox" data-fam="entretoises" checked><span>Entretoises</span><small>filants HA25, cadres HA10</small></label>
       </section>
 
@@ -465,7 +468,7 @@ scene.add(hemi, sun, sun.target);
 const G = {};
 for (const k of ['terrain', 'water', 'flood', 'rocks', 'fond', 'appuis', 'tablier', 'equip', 'annot', 'steel']) { G[k] = new THREE.Group(); scene.add(G[k]); }
 G.steel.visible = false;
-const FAM_KEYS = ['pieux', 'semelles', 'futs', 'chevetres', 'culees', 'poutres', 'cables', 'hourdis', 'entretoises'];
+const FAM_KEYS = ['pieux', 'semelles', 'futs', 'chevetres', 'culees', 'poutres', 'cables', 'hourdis', 'predalles', 'entretoises'];
 const steelGroups = {};
 for (const k of FAM_KEYS) { steelGroups[k] = new THREE.Group(); G.steel.add(steelGroups[k]); }
 
@@ -503,7 +506,7 @@ function cmat(hex, o = {}) {
 }
 const M = {
   pieu: cmat(0xb3aa9b), propre: cmat(0x8d877d, { cof: 0xd8d5ce }), appui: cmat(0xc5c2ba),
-  poutre: cmat(0xd8d6cf), hourdis: cmat(0xc9c6be), predalle: cmat(0xb7bcbe, { cof: 0xe3e5e5, ghost: 0.1 }),
+  poutre: cmat(0xd8d6cf), hourdis: cmat(0xc9c6be), predalle: cmat(0xb7bcbe, { cof: 0xe3e5e5, ghost: 0.3 }),
   corniche: cmat(0xe4e2db), trottoir: cmat(0xb3afa6, { cof: 0xe7e5df }), bordure: cmat(0xdbd8d0),
   asphalt: cmat(0x3a3e44, { r: 0.97, cof: 0xc6cacf, ghost: 0.05 }), shoulder: cmat(0x9c8e74, { r: 1, cof: 0xd8d3c8, ghost: 0.04 }),
   elasto: cmat(0x2b2c2f, { cof: 0x6c7075, ghost: 0.5 }), metal: cmat(0x7a848e, { r: 0.42, m: 0.6, cof: 0x8a939b, ghost: 0.18 }),
@@ -659,7 +662,7 @@ const INFO = {
   dalle: (C) => ({ k: 'Appuis', t: `Dalle de transition — ${C.id}`, rows: [['Dimensions', '13,00 × 3,00 × 0,30 m'], ['Pente', '5 %'], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA14 e = 0,15 et HA12 e = 0,15'], ['Nappe supérieure', 'HA10 e = 0,30'], ['Goujons', 'DX25, L = 0,40 m, e = 2,00 m']], plans: 'PE-04 · PE-12' }),
   poutre: (k, j) => ({ k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, 0,40 m aux abouts'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
   hourdis: (n) => ({ k: 'Tablier', t: `Hourdis — tablier ${n} (${n === 1 ? 'C0–P3' : 'P3–C5'})`, rows: [['Épaisseur', '0,20 m, dont prédalles de 60 mm'], ['Largeur', '14,00 m, dévers 2,5 % en toit'], ['Continuité', n === 1 ? 'dalles de continuité sur P1 et P2' : 'dalle de continuité sur P4'], ['Béton', 'B35'], ['Armatures', 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes'], ['Joints', 'culées et pile double P3']], plans: 'PE-06 · PE-16' }),
-  predalles: { k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Type courant', '1,00 × 1,60 m, ép. 60 mm'], ['Nombre', '720 courantes + 48 d\'about'], ['Armatures', 'HA10 e = 0,15'], ['Rôle', 'coffrage perdu de l\'hourdis entre poutres']], plans: 'PE-06 · PE-16' },
+  predalles: { k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Section', 'ép. 60 mm × 1,60 m, appui de 5 cm sur chaque table de poutre'], ['Courante', '1,000 m · 720 u · 10 HA10 e = 0,10 + 10 HA10 e = 0,15 + 40 boucles'], ['Intermédiaire', '0,910 m · 12 u · 9 HA10 + 10 HA10 + 36 boucles'], ['About', '0,660 m · 20 u · 6 HA10 + 10 HA10 + 24 boucles'], ['About', '0,430 m · 16 u · 4 HA10 + 10 HA10 + 16 boucles'], ['Connecteurs', 'boucles HA10 e = 0,20, liaison avec l\'hourdis coulé en place'], ['Rôle', 'coffrage perdu et nappe inférieure de l\'hourdis entre poutres'], ['Calepinage', 'simplifié : about 0,660 + 36 courantes + about 0,430 par travée et par baie']], plans: 'PE-06 · PE-16' },
   entretoises: (k) => ({ k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,45 m'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces préfabriquées B45 et clavage coulé en place'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
   chaussee: { k: 'Équipements', t: 'Chaussée sur ouvrage', rows: [['Profil', '2 × 3,50 m + 2 × 0,50 m + bandes cyclables 2 × 1,50 m'], ['Revêtement', 'enrobé 60 mm sur étanchéité 5 mm'], ['Dévers', '2,5 % en toit'], ['Pente', '0,50 %']], plans: 'PE-03 · PE-07' },
   trottoirs: { k: 'Équipements', t: 'Trottoirs', rows: [['Largeur', '1,50 m, bordure T1 comprise'], ['Pente', '2 % vers la chaussée'], ['Réseaux', '5 fourreaux PVC Ø110 par trottoir']], plans: 'PE-07' },
@@ -679,6 +682,7 @@ const FAMS = {
   culees: { label: 'Culées', note: 'chevêtre HA25 e = 0,10 et cadres HA10 ; garde-grève HA14 ; murs HA12 ; dalle de transition HA14, HA12, HA10', plans: 'PE-11 · PE-12' },
   poutres: { label: 'Poutres, aciers passifs', note: 'étriers HA10 e = 0,30 puis 0,10, HA14 en zones B, D, F ; filants HA12 et HA16 ; aciers de peau HA10', plans: 'PE-14' },
   hourdis: { label: 'Hourdis', note: 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes', plans: 'PE-16' },
+  predalles: { label: 'Prédalles', note: 'HA10 e = 0,10 transversales, HA10 e = 0,15 longitudinales, connecteurs en boucle HA10 e = 0,20 (40 par prédalle courante)', plans: 'PE-16' },
   entretoises: { label: 'Entretoises', note: 'filants HA25, cadres HA10', plans: 'PE-15' },
 };
 
@@ -859,6 +863,14 @@ function buildCulee(C) {
 /* =====================================================================
    Tablier
    ===================================================================== */
+function predalleBay(e1, e2) {
+  const seq = [0.66, ...Array(36).fill(1.0), 0.43];
+  const c1 = e1 + 0.45, c2 = e2 - 0.45, tot = seq.reduce((a, b) => a + b, 0), gap = (c2 - c1 - tot) / (seq.length + 1);
+  const out = [];
+  let s = c1 + gap;
+  for (const len of seq) { out.push({ s: s + len / 2, s0: s, len }); s += len + gap; }
+  return out;
+}
 const beamProfile = (w) => [[-0.4, 0], [0.4, 0], [0.4, 0.2], [w, 0.62], [w, 1.7], [w + 0.15, 1.85], [0.8, 1.9], [0.8, 2.0], [-0.8, 2.0], [-0.8, 1.9], [-(w + 0.15), 1.85], [-w, 1.7], [-w, 0.62], [-0.4, 0.2]];
 function buildDeck() {
   const xs = [-19.1, -17.9, -16.9, 16.9, 17.9, 19.1], ws = [0.2, 0.2, 0.125, 0.125, 0.2, 0.2];
@@ -878,14 +890,21 @@ function buildDeck() {
       const pts = [[ta, slabBotDz(TB[j]) - 1.46], [tb, slabBotDz(TB[j + 1]) - 1.46], [tb, slabBotDz(tb)], [ta, slabBotDz(ta)]];
       ent.push(deckLoft(pts, e1, e1 + 0.45), deckLoft(pts, e2 - 0.45, e2));
       const tc = (TB[j] + TB[j + 1]) / 2;
-      for (let s = e1 + 0.95; s <= e2 - 0.95 + 1e-6; s += 1.0) {
-        const p = W(s, ZLR(s) + slabBotDz(tc) + 0.01, tc);
-        pre.push([p.x, p.y, p.z, 0.985, 0.06, 1.6, Math.sign(tc) * Math.atan(0.025)]);
+      for (const pd of predalleBay(e1, e2)) {
+        const p = W(pd.s, ZLR(pd.s) + slabBotDz(tc) + 0.02, tc);
+        pre.push([p.x, p.y, p.z, pd.len, 0.06, 1.6, Math.sign(tc) * Math.atan(0.025)]);
       }
     }
     addSolid(G.tablier, merge(ent), M.hourdis, INFO.entretoises(k));
   });
-  addInstances(G.tablier, pre, M.predalle, INFO.predalles);
+  const pim = addInstances(G.tablier, pre, M.predalle, INFO.predalles);
+  // Arêtes des prédalles (joints visibles en sous-face en mode Coffrage)
+  const be = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), bp = be.attributes.position;
+  const ep = new Float32Array(pre.length * bp.count * 3), mtx = new THREE.Matrix4(), v = new THREE.Vector3();
+  for (let i = 0; i < pre.length; i++) { pim.getMatrixAt(i, mtx); for (let k = 0; k < bp.count; k++) { v.fromBufferAttribute(bp, k).applyMatrix4(mtx); ep.set([v.x, v.y, v.z], (i * bp.count + k) * 3); } }
+  const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(ep, 3));
+  const pe = new THREE.LineSegments(eg, EDGE_MAT); pe.visible = false; pe.raycast = () => {};
+  G.tablier.add(pe); edgeLines.push(pe);
   const E = EDGE;
   const hourdis = [[-E, slabBotDz(E)], [0, slabBotDz(0)], [E, slabBotDz(E)], [E, slabTopDz(E)], [0, slabTopDz(0)], [-E, slabTopDz(E)]];
   for (const [s1, s2, n] of PIECES) addSolid(G.tablier, deckLoft(hourdis, s1, s2), M.hourdis, INFO.hourdis(n));
@@ -973,7 +992,8 @@ function buildEquip() {
    Ferraillage et précontrainte (construits à la demande)
    ===================================================================== */
 const STEEL = {};
-const HOOPS = { pieux: [], futO: [], futI: [] };
+const HOOPS = { pieux: [], futO: [], futI: [], loops: [] };
+const LOD = [];
 const bar = (fam, d, a, b) => { const k = Math.floor((a.x + b.x) / 80); (((STEEL[fam] ||= {})[d] ||= {})[k] ||= []).push(a.x, a.y, a.z, b.x, b.y, b.z); };
 const poly = (fam, d, pts, closed) => { for (let i = 0; i < pts.length - 1; i++) bar(fam, d, pts[i], pts[i + 1]); if (closed) bar(fam, d, pts[pts.length - 1], pts[0]); };
 
@@ -1081,9 +1101,23 @@ function deckCages() {
       }
     }
   });
-  // Hourdis : 2 nappes
-  const layersT = [(t) => slabTopDz(t) - 0.04, (t) => slabBotDz(t) + 0.035];
-  const layersL = [(t) => slabTopDz(t) - 0.06, (t) => slabBotDz(t) + 0.055];
+  // Prédalles : armatures et connecteurs en boucle
+  SPANS.forEach(([a, b]) => {
+    const zb = (s, t) => ZLR(s) + slabBotDz(t) - 0.01;
+    for (let j = 0; j < 4; j++) {
+      const tc = (TB[j] + TB[j + 1]) / 2;
+      for (const pd of predalleBay(a - 0.6, b + 0.6)) {
+        const n = Math.round(pd.len / 0.1);
+        for (let i = 0; i < n; i++) { const s = pd.s0 + (i + 0.5) * pd.len / n; bar('predalles', 10, W(s, zb(s, tc - 0.77) + 0.022, tc - 0.77), W(s, zb(s, tc + 0.77) + 0.022, tc + 0.77)); }
+        for (let k = 0; k < 10; k++) { const t = tc - 0.675 + k * 0.15; bar('predalles', 10, W(pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t), W(pd.s0 + pd.len - 0.03, zb(pd.s0 + pd.len, t) + 0.034, t)); }
+        const nc = Math.max(2, Math.floor(pd.len / 0.2 + 1e-6));
+        for (let i = 0; i < nc; i++) for (let k = 0; k < 8; k++) { const s = pd.s0 + (i + 0.5) * pd.len / nc, t = tc - 0.7 + k * 0.2; HOOPS.loops.push(W(s, zb(s, t) + 0.02, t)); }
+      }
+    }
+  });
+  // Hourdis : 2 nappes (la nappe inférieure passe au-dessus des prédalles)
+  const layersT = [(t) => slabTopDz(t) - 0.04, (t) => slabBotDz(t) + 0.075];
+  const layersL = [(t) => slabTopDz(t) - 0.06, (t) => slabBotDz(t) + 0.09];
   for (const [s1, s2] of PIECES) {
     for (let s = s1 + 0.05; s <= s2 - 0.05 + 1e-6; s += 0.1) { const z = ZLR(s); for (const f of layersT) poly('hourdis', 16, [W(s, z + f(6.86), -6.86), W(s, z + f(0), 0), W(s, z + f(6.86), 6.86)]); }
     for (let t = -6.82; t <= 6.82 + 1e-6; t += 0.15) for (const f of layersL) bar('hourdis', 14, W(s1 + 0.05, ZLR(s1 + 0.05) + f(t), t), W(s2 - 0.05, ZLR(s2 - 0.05) + f(t), t));
@@ -1151,8 +1185,9 @@ function buildSteel() {
     im.computeBoundingSphere();
     im.userData.steel = { fam, d: +d };
     steelGroups[fam].add(im); steelPick.push(im);
+    if (fam === 'predalles') LOD.push({ mesh: im, max: 90 });
   }
-  const hoopSet = (geo, list, d, fam) => {
+  const hoopSet = (geo, list, d, fam, lod) => {
     const bins = {};
     for (const p of list) (bins[Math.floor(p.x / 40)] ||= []).push(p);
     for (const key in bins) {
@@ -1160,12 +1195,15 @@ function buildSteel() {
       L.forEach((p, i) => { m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); });
       im.computeBoundingSphere(); im.userData.steel = { fam, d };
       steelGroups[fam].add(im); steelPick.push(im);
+      if (lod) LOD.push({ mesh: im, max: lod });
     }
   };
   hoopSet(new THREE.TorusGeometry(0.52, 0.0115, 5, 30).rotateX(Math.PI / 2), HOOPS.pieux, 20, 'pieux');
   const ring = (R) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(oblongSamples(R, 0.575, 0.12).map(([a, b]) => new THREE.Vector3(a, 0, b)), true), 96, 0.0069, 4, true);
   hoopSet(ring(1.135), HOOPS.futO, 12, 'futs');
   hoopSet(ring(0.815), HOOPS.futI, 12, 'futs');
+  const loop = [[-0.025, 0], [-0.025, 0.12], [-0.018, 0.138], [0, 0.146], [0.018, 0.138], [0.025, 0.12], [0.025, 0]].map(([t, y]) => new THREE.Vector3(0, y, t));
+  hoopSet(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop), 10, 0.0055, 3, false), HOOPS.loops, 10, 'predalles', 70);
   steelBuilt = true;
 }
 
@@ -1304,6 +1342,7 @@ const VIEWS = {
   coupe: { pos: [34, 157.4, 6], tgt: [18.5, 153.6, 0], cut: 18.5 },
   cables: { pos: [179, 154.4, 15], tgt: [188.6, 154.2, 5.6], mode: 'ferraillage' },
   chevetre: { pos: [65.5, 153.2, 14.5], tgt: [75.875, 151.2, 1], mode: 'ferraillage' },
+  predalles: { pos: [7.0, 156.7, 4.6], tgt: [10.3, 154.85, 1.55], mode: 'ferraillage', fams: ['predalles'] },
 };
 let tween = null;
 function goTo(v, instant = false) {
@@ -1322,9 +1361,15 @@ function stepTween(now) {
   if (u >= 1) { tween = null; if (!interacting) setDpr(maxDpr); }
   return true;
 }
+let focused = false;
+function setFams(list) {
+  document.querySelectorAll('[data-fam]').forEach((c) => { const on = !list || list.includes(c.dataset.fam); c.checked = on; steelGroups[c.dataset.fam].visible = on; });
+  req();
+}
 async function applyView(name) {
   const v = VIEWS[name];
   if (v.mode && v.mode !== mode) await setMode(v.mode);
+  if (v.fams) { setFams(v.fams); focused = true; } else if (focused) { setFams(null); focused = false; }
   cutX.on = v.cut !== undefined; if (v.cut !== undefined) cutX.s = v.cut;
   cutT.on = false;
   applyCut();
@@ -1436,6 +1481,7 @@ function loop(now) {
   if (dirty || tw || moved) {
     const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.004, 0.06, 1.2);
     if (Math.abs(near - camera.near) > 1e-3) { camera.near = near; camera.updateProjectionMatrix(); }
+    for (const L of LOD) { const bs = L.mesh.boundingSphere; L.mesh.visible = camera.position.distanceTo(bs.center) - bs.radius < L.max; }
     renderer.render(scene, camera); updateLabels(); dirty = false;
     if (interacting || tween) {
       const dt = now - lastFrame;
