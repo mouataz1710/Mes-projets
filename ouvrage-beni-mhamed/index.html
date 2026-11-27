@@ -429,13 +429,15 @@ const spanName = (k) => `travée ${k + 1} (${SUP[k].id}–${SUP[k + 1].id})`;
    Scène
    ===================================================================== */
 const host = $('#viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const DPR = window.devicePixelRatio || 1;
+const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5, powerPreference: 'high-performance' });
+let maxDpr = Math.min(DPR, 1.5), lowDpr = Math.min(1, maxDpr);
+renderer.setPixelRatio(maxDpr);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 host.appendChild(renderer.domElement);
 
@@ -443,8 +445,10 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 4000);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.09;
+controls.dampingFactor = 0.12;
 controls.screenSpacePanning = true;
+controls.zoomToCursor = true;
+controls.zoomSpeed = 1.4;
 controls.minDistance = 1.2;
 controls.maxDistance = 1100;
 
@@ -452,7 +456,7 @@ const hemi = new THREE.HemisphereLight(0xeaf2f8, 0x857559, 1.15);
 const sun = new THREE.DirectionalLight(0xfff3df, 2.5);
 sun.position.set(-70, 150, 115);
 sun.castShadow = true;
-sun.shadow.mapSize.set(coarse ? 2048 : 4096, coarse ? 2048 : 4096);
+sun.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -135, right: 135, top: 95, bottom: -95, near: 20, far: 520 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.05;
@@ -607,18 +611,22 @@ function oblongSamples(R, L, step) {
 /* =====================================================================
    Objets sélectionnables
    ===================================================================== */
-const pickables = [], edgeLines = [], steelPick = [];
+const pickables = [], edgeLines = [], steelPick = [], pendingEdges = [];
 function addSolid(group, geo, mat, info, edges = true) {
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = true; m.receiveShadow = true;
   m.userData.info = info;
   group.add(m); pickables.push(m);
-  if (edges) {
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 24), EDGE_MAT);
-    e.visible = false; e.raycast = () => {};
+  if (edges) pendingEdges.push(m);
+  return m;
+}
+function ensureEdges() {
+  for (const m of pendingEdges) {
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 24), EDGE_MAT);
+    e.raycast = () => {};
     m.add(e); edgeLines.push(e);
   }
-  return m;
+  pendingEdges.length = 0;
 }
 function addInstances(group, list, mat, info, cast = true) {
   // list : [[x, y, z, sx, sy, sz, rx]] en coordonnées monde
@@ -966,7 +974,7 @@ function buildEquip() {
    ===================================================================== */
 const STEEL = {};
 const HOOPS = { pieux: [], futO: [], futI: [] };
-const bar = (fam, d, a, b) => { ((STEEL[fam] ||= {})[d] ||= []).push(a.x, a.y, a.z, b.x, b.y, b.z); };
+const bar = (fam, d, a, b) => { const k = Math.floor((a.x + b.x) / 80); (((STEEL[fam] ||= {})[d] ||= {})[k] ||= []).push(a.x, a.y, a.z, b.x, b.y, b.z); };
 const poly = (fam, d, pts, closed) => { for (let i = 0; i < pts.length - 1; i++) bar(fam, d, pts[i], pts[i + 1]); if (closed) bar(fam, d, pts[pts.length - 1], pts[0]); };
 
 function pieuCage(s, t, ztop, zbot) {
@@ -1100,8 +1108,8 @@ function cableY(c, a) {
 }
 function cableT(c, a) { return c.fam === 1 ? c.t0 * (1 - smooth((a - 6) / 10)) : c.t0 * (1 - smooth((a - c.xp + 0.5) / 3.5)); }
 function cablesBuild() {
-  const tubes = [], anchors = [];
   SPANS.forEach(([a, b]) => {
+    const tubes = [], anchors = [];
     const sm = (a + b) / 2;
     for (const tb of TB) {
       const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
@@ -1116,13 +1124,12 @@ function cablesBuild() {
         }
       }
     }
+    const cm = new THREE.Mesh(mergeGeometries(tubes, false), PRESTRESS_MAT);
+    const am = new THREE.Mesh(mergeGeometries(anchors, false), ANCHOR_MAT);
+    cm.userData.steel = am.userData.steel = { fam: 'cables' };
+    steelGroups.cables.add(cm, am);
+    steelPick.push(cm, am);
   });
-  const cm = new THREE.Mesh(mergeGeometries(tubes, false), PRESTRESS_MAT);
-  cm.userData.steel = { fam: 'cables' };
-  const am = new THREE.Mesh(mergeGeometries(anchors, false), ANCHOR_MAT);
-  am.userData.steel = { fam: 'cables' };
-  steelGroups.cables.add(cm, am);
-  steelPick.push(cm, am);
 }
 let steelBuilt = false;
 function buildSteel() {
@@ -1130,11 +1137,11 @@ function buildSteel() {
   CULEES.forEach(culeeCages);
   deckCages();
   cablesBuild();
-  const unit = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
+  const unit6 = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), unit4 = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
   const up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Mx = new THREE.Matrix4();
-  for (const fam in STEEL) for (const d in STEEL[fam]) {
-    const arr = STEEL[fam][d], n = arr.length / 6, r = (d / 2000) * 1.15;
-    const im = new THREE.InstancedMesh(unit, steelMat(d), n);
+  for (const fam in STEEL) for (const d in STEEL[fam]) for (const key in STEEL[fam][d]) {
+    const arr = STEEL[fam][d][key], n = arr.length / 6, r = (d / 2000) * 1.15;
+    const im = new THREE.InstancedMesh(d <= 12 ? unit4 : unit6, steelMat(d), n);
     for (let i = 0; i < n; i++) {
       A.fromArray(arr, i * 6); B.fromArray(arr, i * 6 + 3); D.subVectors(B, A);
       const len = D.length() || 0.001;
@@ -1146,10 +1153,14 @@ function buildSteel() {
     steelGroups[fam].add(im); steelPick.push(im);
   }
   const hoopSet = (geo, list, d, fam) => {
-    const im = new THREE.InstancedMesh(geo, steelMat(d), list.length), m = new THREE.Matrix4();
-    list.forEach((p, i) => { m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); });
-    im.computeBoundingSphere(); im.userData.steel = { fam, d };
-    steelGroups[fam].add(im); steelPick.push(im);
+    const bins = {};
+    for (const p of list) (bins[Math.floor(p.x / 40)] ||= []).push(p);
+    for (const key in bins) {
+      const L = bins[key], im = new THREE.InstancedMesh(geo, steelMat(d), L.length), m = new THREE.Matrix4();
+      L.forEach((p, i) => { m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); });
+      im.computeBoundingSphere(); im.userData.steel = { fam, d };
+      steelGroups[fam].add(im); steelPick.push(im);
+    }
   };
   hoopSet(new THREE.TorusGeometry(0.52, 0.0115, 5, 30).rotateX(Math.PI / 2), HOOPS.pieux, 20, 'pieux');
   const ring = (R) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(oblongSamples(R, 0.575, 0.12).map(([a, b]) => new THREE.Vector3(a, 0, b)), true), 96, 0.0069, 4, true);
@@ -1239,6 +1250,7 @@ async function setMode(m) {
     mt.needsUpdate = true;
   }
   EDGE_MAT.opacity = m === 'coffrage' ? 0.85 : 0.22;
+  if (m !== 'rendu') ensureEdges();
   for (const e of edgeLines) e.visible = m !== 'rendu';
   G.steel.visible = m === 'ferraillage';
   sun.castShadow = m !== 'ferraillage';
@@ -1299,14 +1311,15 @@ function goTo(v, instant = false) {
   const k = v.wide && camera.aspect < 1.25 ? Math.min(2.3, 1.25 / camera.aspect) : 1;
   p.sub(t).multiplyScalar(k).add(t);
   if (instant || reduceMotion) { camera.position.copy(p); controls.target.copy(t); controls.update(); req(); return; }
-  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p, t1: t, start: performance.now(), dur: 1000 };
+  setDpr(lowDpr);
+  tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p, t1: t, start: performance.now(), dur: 650 };
 }
 function stepTween(now) {
   if (!tween) return false;
   const u = Math.min(1, (now - tween.start) / tween.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   camera.position.lerpVectors(tween.p0, tween.p1, e);
   controls.target.lerpVectors(tween.t0, tween.t1, e);
-  if (u >= 1) tween = null;
+  if (u >= 1) { tween = null; if (!interacting) setDpr(maxDpr); }
   return true;
 }
 async function applyView(name) {
@@ -1411,6 +1424,10 @@ function resize() {
 }
 new ResizeObserver(resize).observe(host);
 controls.addEventListener('change', req);
+let interacting = false, restoreTimer = 0, lastFrame = 0, frameEma = 16;
+function setDpr(r) { if (Math.abs(renderer.getPixelRatio() - r) > 1e-3) { renderer.setPixelRatio(r); resize(); } }
+controls.addEventListener('start', () => { clearTimeout(restoreTimer); interacting = true; setDpr(lowDpr); });
+controls.addEventListener('end', () => { clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { interacting = false; if (!tween) setDpr(maxDpr); }, 350); });
 
 function loop(now) {
   requestAnimationFrame(loop);
@@ -1420,6 +1437,14 @@ function loop(now) {
     const near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.004, 0.06, 1.2);
     if (Math.abs(near - camera.near) > 1e-3) { camera.near = near; camera.updateProjectionMatrix(); }
     renderer.render(scene, camera); updateLabels(); dirty = false;
+    if (interacting || tween) {
+      const dt = now - lastFrame;
+      if (dt < 250) {
+        frameEma = frameEma * 0.85 + dt * 0.15;
+        if (frameEma > 42 && lowDpr > 0.55) { lowDpr = Math.max(0.55, lowDpr - 0.15); setDpr(lowDpr); frameEma = 28; }
+      }
+    }
+    lastFrame = now;
   }
 }
 
