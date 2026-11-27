@@ -139,9 +139,20 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
 }
 .lb.lvl.phe { color: #2f7fb3; border-bottom-color: #2f7fb3; }
 
+.cube {
+  position: absolute; z-index: 3; top: 16px; right: 16px; display: grid; grid-template-columns: repeat(3, 52px); gap: 2px;
+  padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+.cube button {
+  height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--muted);
+  font: 600 11px/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+}
+.cube button:hover { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.cube .top { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.cube .ext { grid-column: 1 / -1; margin-top: 2px; }
 .info {
-  position: absolute; z-index: 5; top: 16px; right: 16px; width: min(350px, calc(100% - 32px));
-  max-height: calc(100% - 32px); overflow: auto;
+  position: absolute; z-index: 5; top: 162px; right: 16px; width: min(350px, calc(100% - 32px));
+  max-height: calc(100% - 178px); overflow: auto;
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
   box-shadow: 0 10px 30px rgba(10, 30, 50, .16); padding: 12px 14px 14px;
 }
@@ -201,7 +212,8 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
   .cartouche { display: none; }
   .foot { max-width: calc(100% - 32px); }
   .foot .hint { display: none; }
-  .info { top: 60px; }
+  .info { top: 60px; max-height: calc(100% - 76px); }
+  .cube { display: none; }
   .modes { width: 100%; }
   .modes button { flex: 1; padding-inline: 6px; }
 }
@@ -236,6 +248,11 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
           <button type="button" data-view="cables">Câbles et ancrages</button>
           <button type="button" data-view="chevetre">Chevêtre ferraillé</button>
           <button type="button" data-view="predalles">Prédalles et connecteurs</button>
+        </div>
+        <div class="seg" role="group" aria-label="Navigation à la souris">
+          <span>Souris</span>
+          <button type="button" data-nav="autocad" aria-pressed="true">AutoCAD</button>
+          <button type="button" data-nav="standard" aria-pressed="false">Standard</button>
         </div>
       </section>
 
@@ -338,6 +355,18 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
       <div id="viewport"></div>
       <div id="labels" aria-hidden="true"></div>
       <button type="button" class="panel-toggle" id="panel-toggle" aria-controls="panel" aria-expanded="false">Vues et calques</button>
+      <nav class="cube" aria-label="Vues standard">
+        <button type="button" data-std="no" title="Isométrique nord-ouest">NO</button>
+        <button type="button" data-std="arriere" title="Élévation amont">Arrière</button>
+        <button type="button" data-std="ne" title="Isométrique nord-est">NE</button>
+        <button type="button" data-std="gauche" title="Côté culée C0">Gauche</button>
+        <button type="button" data-std="haut" class="top" title="Vue en plan">Haut</button>
+        <button type="button" data-std="droite" title="Côté culée C5">Droite</button>
+        <button type="button" data-std="so" title="Isométrique sud-ouest">SO</button>
+        <button type="button" data-std="avant" title="Élévation aval">Avant</button>
+        <button type="button" data-std="se" title="Isométrique sud-est">SE</button>
+        <button type="button" data-std="etendu" class="ext" title="Double-clic molette">Zoom étendu</button>
+      </nav>
 
       <div class="info" id="info" hidden>
         <div class="info-head"><p class="eyebrow" id="info-kind">Élément</p><button type="button" id="info-close" aria-label="Fermer la fiche">×</button></div>
@@ -348,7 +377,7 @@ output { display: block; font: 400 12px/1.3 var(--font-mono); color: var(--muted
 
       <div class="foot">
         <div class="chip" id="mode-note"></div>
-        <div class="chip hint">Glisser : orbite · clic droit : déplacement · molette : zoom · clic sur un élément : sa fiche</div>
+        <div class="chip hint" id="hint">Molette : zoom au curseur · clic molette + glisser : panoramique · Maj + clic molette : orbite 3D · double-clic molette : zoom étendu · clic : fiche</div>
       </div>
       <div class="cartouche" aria-hidden="true">
         <div class="c-main">Maquette 3D de l'ouvrage</div>
@@ -1349,9 +1378,38 @@ function goTo(v, instant = false) {
   const t = W(...v.tgt), p = W(...v.pos);
   const k = v.wide && camera.aspect < 1.25 ? Math.min(2.3, 1.25 / camera.aspect) : 1;
   p.sub(t).multiplyScalar(k).add(t);
+  flyTo(p, t, instant);
+}
+function flyTo(p, t, instant = false) {
   if (instant || reduceMotion) { camera.position.copy(p); controls.target.copy(t); controls.update(); req(); return; }
   setDpr(lowDpr);
   tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p, t1: t, start: performance.now(), dur: 650 };
+}
+// Vues standard et zoom étendu, comme le ViewCube d'AutoCAD
+const EXT = { c: W(95, 149.5, 0), r: 101 };
+function fitDistance() {
+  const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  return (EXT.r / Math.sin(Math.min(vf, hf))) * 0.9;
+}
+function viewDir(dir) { const t = EXT.c.clone(); flyTo(t.clone().addScaledVector(dir.clone().normalize(), fitDistance()), t); }
+function zoomExtents() { viewDir(camera.position.clone().sub(controls.target)); }
+const STD = { haut: [0, 1, 0.002], avant: [0, 0.02, 1], arriere: [0, 0.02, -1], gauche: [-1, 0.02, 0], droite: [1, 0.02, 0], so: [-1, 1, 1], se: [1, 1, 1], no: [-1, 1, -1], ne: [1, 1, -1] };
+// Navigation souris : AutoCAD (molette) ou standard
+const NAV_MAP = {
+  autocad: { LEFT: -1, MIDDLE: THREE.MOUSE.PAN, RIGHT: -1 },
+  standard: { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN },
+};
+const HINTS = {
+  autocad: 'Molette : zoom au curseur · clic molette + glisser : panoramique · Maj + clic molette : orbite 3D · double-clic molette : zoom étendu · clic : fiche',
+  standard: 'Glisser : orbite · clic droit : panoramique · molette : zoom au curseur · clic sur un élément : sa fiche',
+};
+let navMode = 'autocad';
+function setNav(n) {
+  navMode = n;
+  controls.mouseButtons = { ...NAV_MAP[n] };
+  document.querySelectorAll('[data-nav]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nav === n)));
+  $('#hint').textContent = HINTS[n];
+  try { localStorage.setItem('pont-nav', n); } catch (e) { /* préférence non mémorisée */ }
 }
 function stepTween(now) {
   if (!tween) return false;
@@ -1418,9 +1476,18 @@ function pick(e) {
   showInfo(o.userData.info);
   req();
 }
-renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+let lastMid = 0;
+renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button === 1) {
+    const now = performance.now();
+    if (now - lastMid < 380) { zoomExtents(); lastMid = 0; } else lastMid = now;
+    return;
+  }
+  if (e.button === 0) downAt = [e.clientX, e.clientY];
+});
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!downAt) return;
+  if (e.button !== 0 || !downAt) return;
   const d = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
   downAt = null;
   if (d < 6) pick(e);
@@ -1432,6 +1499,9 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
 document.querySelectorAll('[data-terrain]').forEach((b) => b.addEventListener('click', () => applyTerrain(b.dataset.terrain)));
+document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => setNav(b.dataset.nav)));
+document.querySelectorAll('[data-std]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.std; if (k === 'etendu') zoomExtents(); else viewDir(new THREE.Vector3(...STD[k])); }));
+{ let pref = 'autocad'; try { pref = localStorage.getItem('pont-nav') || 'autocad'; } catch (e) { /* stockage indisponible */ } setNav(pref === 'standard' ? 'standard' : 'autocad'); }
 const layerMap = { 'l-fond': 'fond', 'l-appuis': 'appuis', 'l-tablier': 'tablier', 'l-equip': 'equip', 'l-rocks': 'rocks', 'l-water': 'water', 'l-flood': 'flood', 'l-annot': 'annot' };
 for (const [id, g] of Object.entries(layerMap)) $('#' + id).addEventListener('change', (e) => { G[g].visible = e.target.checked; changed(); });
 document.querySelectorAll('[data-fam]').forEach((c) => c.addEventListener('change', () => { steelGroups[c.dataset.fam].visible = c.checked; req(); }));
