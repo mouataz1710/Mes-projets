@@ -828,10 +828,10 @@ const INFO = {
   gardeGreve: (C) => ({ el: 'culee', sc: C.id, k: 'Appuis', t: `Mur garde-grève — ${C.id}`, rows: [['Épaisseur', '0,30 m, tête 0,73 m'], ['Hauteur', '≈ 2,47 m'], ['Joint', '70 mm avec l\'about du tablier'], ['Armatures', 'HA14 e = 0,10 verticales, HA14 e = 0,20 horizontales'], ['Corbeau', 'appui de la dalle de transition']], plans: 'PE-04 · PE-11' }),
   murs: (C) => ({ el: 'culee', sc: C.id, k: 'Appuis', t: `Murs en retour — ${C.id}`, rows: [['Dimensions', '0,30 × 5,00 m'], ['Hauteur', 'variable, 0,50 à 3,97 m'], ['Armatures', 'HA12 e = 0,20 sur 2 faces']], plans: 'PE-04 · PE-11' }),
   dalle: (C) => ({ el: 'dalle-transition', sc: C.id, k: 'Appuis', t: `Dalle de transition — ${C.id}`, rows: [['Dimensions', '13,00 × 3,00 × 0,30 m'], ['Pente', '5 %'], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA14 e = 0,15 et HA12 e = 0,15'], ['Nappe supérieure', 'HA10 e = 0,30'], ['Goujons', 'DX25, L = 0,40 m, e = 2,00 m']], plans: 'PE-04 · PE-12' }),
-  poutre: (k, j) => ({ el: 'poutre', sc: `S${k}B${j}`, k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, 0,40 m aux abouts'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
+  poutre: (k, j) => ({ el: 'poutre', sc: `S${k}B${j}`, k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, élargie linéairement à 0,40 m entre 9,00 et 18,00 m de l\'axe'], ['Table', 'feuillure de 50 × 60 mm en rive pour l\'appui des prédalles'], ['Abouts', 'amorces d\'entretoise de 0,40 m centrées sur l\'axe d\'appui, à 0,60 m de l\'about'], ['Bossages', 'ancrages des câbles 6, 7 et 8 en extrados'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F, G'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
   hourdis: (n) => ({ el: 'hourdis', sc: n === 1 ? 'S0' : 'S3', k: 'Tablier', t: `Hourdis — tablier ${n} (${n === 1 ? 'C0–P3' : 'P3–C5'})`, rows: [['Épaisseur', '0,20 m, dont prédalles de 60 mm'], ['Largeur', '14,00 m, dévers 2,5 % en toit'], ['Continuité', n === 1 ? 'dalles de continuité sur P1 et P2' : 'dalle de continuité sur P4'], ['Béton', 'B35'], ['Armatures', 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes'], ['Joints', 'culées et pile double P3']], plans: 'PE-06 · PE-16' }),
-  predalles: { el: 'predalles', k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Section', 'ép. 60 mm × 1,60 m, appui de 5 cm sur chaque table de poutre'], ['Courante', '1,000 m · 720 u · 10 HA10 e = 0,10 + 10 HA10 e = 0,15 + 40 boucles'], ['Intermédiaire', '0,910 m · 12 u · 9 HA10 + 10 HA10 + 36 boucles'], ['About', '0,660 m · 20 u · 6 HA10 + 10 HA10 + 24 boucles'], ['About', '0,430 m · 16 u · 4 HA10 + 10 HA10 + 16 boucles'], ['Connecteurs', 'boucles HA10 e = 0,20, liaison avec l\'hourdis coulé en place'], ['Rôle', 'coffrage perdu et nappe inférieure de l\'hourdis entre poutres'], ['Calepinage', 'simplifié : about 0,660 + 36 courantes + about 0,430 par travée et par baie']], plans: 'PE-06 · PE-16' },
-  entretoises: (k) => ({ el: 'entretoises', sc: `S${k}`, k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,45 m'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces préfabriquées B45 et clavage coulé en place'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
+  predalles: { el: 'predalles', k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Section', 'ép. 60 mm × 1,60 m, appui de 5 cm sur chaque table de poutre'], ['Courante', '1,000 m · 720 u · 10 HA10 e = 0,10 + 10 HA10 e = 0,15 + 40 boucles'], ['Intermédiaire', '0,910 m · 12 u · 9 HA10 + 10 HA10 + 36 boucles'], ['About', '0,660 m · 20 u · 6 HA10 + 10 HA10 + 24 boucles'], ['About', '0,430 m · 16 u · 4 HA10 + 10 HA10 + 16 boucles'], ['Connecteurs', 'boucles HA10 e = 0,20, liaison avec l\'hourdis coulé en place'], ['Rôle', 'coffrage perdu et nappe inférieure de l\'hourdis entre poutres'], ['Calepinage', 'par travée et par baie : 0,660 + 36 × 1,000 entre entretoises ; 0,910 sur P1, P2, P4 ; 0,430 aux abouts (C0, P3, C5)'], ['Pose', 'dans la feuillure de 50 × 60 mm des tables, appui de 30 mm sur les entretoises']], plans: 'PE-06 · PE-16' },
+  entretoises: (k) => ({ el: 'entretoises', sc: `S${k}`, k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,40 m, centrée sur l\'axe d\'appui (0,60 m de l\'about)'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces coulées avec les poutres (B45) et partie coulée en place entre amorces'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
   chaussee: { el: 'ouvrage', k: 'Équipements', t: 'Chaussée sur ouvrage', rows: [['Profil', '2 × 3,50 m + 2 × 0,50 m + bandes cyclables 2 × 1,50 m'], ['Revêtement', 'enrobé 60 mm sur étanchéité 5 mm'], ['Dévers', '2,5 % en toit'], ['Pente', '0,50 %']], plans: 'PE-03 · PE-07' },
   trottoirs: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Trottoirs', rows: [['Largeur', '1,50 m, bordure T1 comprise'], ['Pente', '2 % vers la chaussée'], ['Réseaux', '5 fourreaux PVC Ø110 par trottoir']], plans: 'PE-07' },
   corniches: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Corniches préfabriquées', rows: [['Éléments', '1,215 m, béton armé'], ['Armatures', 'HA10 e = 0,08 et 0,20, HA8'], ['Rôle', 'larmier et support du garde-corps']], plans: 'PE-07' },
@@ -1031,18 +1031,53 @@ function buildCulee(C) {
 /* =====================================================================
    Tablier
    ===================================================================== */
-function predalleBay(e1, e2) {
-  const seq = [0.66, ...Array(36).fill(1.0), 0.43];
-  const c1 = e1 + 0.45, c2 = e2 - 0.45, tot = seq.reduce((a, b) => a + b, 0), gap = (c2 - c1 - tot) / (seq.length + 1);
+// Poutre VIPP (PE-06, PE-13, PE-14) : âme de 0,25 m élargie linéairement à 0,40 m entre 9,00 et 18,00 m de l'axe,
+// plans du gousset inférieur (pente 0,275/0,42) et du gousset supérieur (45°) inchangés, feuillure 50 × 60 mm en rive de table.
+const webHalf = (ax) => (ax <= 9 ? 0.125 : ax >= 18 ? 0.2 : 0.125 + 0.075 * (ax - 9) / 9);
+const taperTop = (w) => 0.2 + (0.4 - w) * 0.42 / 0.275;
+const gussetBot = (w) => 1.85 - (0.275 - w);
+const beamProfile = (w) => [[-0.4, 0], [0.4, 0], [0.4, 0.2], [w, taperTop(w)], [w, gussetBot(w)], [0.275, 1.85], [0.8, 1.9], [0.8, 1.94], [0.75, 1.94], [0.75, 2.0],
+  [-0.75, 2.0], [-0.75, 1.94], [-0.8, 1.94], [-0.8, 1.9], [-0.275, 1.85], [-w, gussetBot(w)], [-w, taperTop(w)], [-0.4, 0.2]];
+const BEAM_L = 19.1;
+// Calepinage des prédalles (PE-06) : par travée et par baie, 0,660 + 36 × 1,000 entre entretoises (appui de 30 mm),
+// 0,910 au-dessus des piles continues P1, P2, P4, et 0,430 entre l'entretoise et l'about sur C0, P3 et C5.
+function predalleLayout() {
   const out = [];
-  let s = c1 + gap;
-  for (const len of seq) { out.push({ s: s + len / 2, s0: s, len }); s += len + gap; }
+  const mod = (k) => (k < 3 ? 'm3' : 'm2');
+  SPANS.forEach(([a, b], k) => {
+    const e1 = a - 0.6, e2 = b + 0.6;
+    for (let j = 0; j < 4; j++) {
+      const tc = (TB[j] + TB[j + 1]) / 2, sc = `S${k}`;
+      let s = e1 + 0.77;
+      out.push({ s0: s, len: 0.66, ty: 'pd066', m: mod(k), sc, tc }); s += 0.66;
+      for (let i = 0; i < 36; i++) { out.push({ s0: s, len: 1.0, ty: 'pd1', m: mod(k), sc, tc }); s += 1.0; }
+      if (k === 0 || k === 3) out.push({ s0: e1, len: 0.43, ty: 'pd043', m: mod(k), sc, tc });
+      if (k === 2 || k === 4) out.push({ s0: e2 - 0.43, len: 0.43, ty: 'pd043', m: mod(k), sc, tc });
+      if (k === 0 || k === 1 || k === 3) out.push({ s0: e2 - 0.43, len: 0.91, ty: 'pd091', m: mod(k), sc, tc });
+    }
+  });
+  for (const p of out) p.s = p.s0 + p.len / 2;
   return out;
 }
-const beamProfile = (w) => [[-0.4, 0], [0.4, 0], [0.4, 0.2], [w, 0.62], [w, 1.7], [w + 0.15, 1.85], [0.8, 1.9], [0.8, 2.0], [-0.8, 2.0], [-0.8, 1.9], [-(w + 0.15), 1.85], [-w, 1.7], [-w, 0.62], [-0.4, 0.2]];
+const PD_BARS = { pd1: [10, 5, 8], pd091: [9, 4, 9], pd066: [6, 3, 8], pd043: [4, 2, 8] };
+const predTop = (s, t) => ZLR(s) + slabBotDz(t);
+// Bossages d'ancrage des câbles 6, 7 et 8 sur la table (PE-13)
+const BOSS = [15.408, 12.067, 8.725];
 function buildDeck() {
-  const xs = [-19.1, -17.9, -16.9, 16.9, 17.9, 19.1], ws = [0.2, 0.2, 0.125, 0.125, 0.2, 0.2];
-  const local = loft(xs.map((x, i) => ({ x, pts: beamProfile(ws[i]) })));
+  const xs = [-BEAM_L, -18, -9, 9, 18, BEAM_L];
+  const parts = [loft(xs.map((x) => ({ x, pts: beamProfile(webHalf(Math.abs(x))) })))];
+  // Amorces d'entretoise coulées avec la poutre : 0,40 m d'épaisseur, centrées sur l'axe d'appui (0,60 m de l'about)
+  const am = [[-0.8, 0.2], [0.8, 0.2], [0.8, 1.9], [-0.8, 1.9]];
+  for (const sg of [-1, 1]) {
+    const x1 = sg * (BEAM_L - 0.8), x2 = sg * (BEAM_L - 0.4);
+    parts.push(loft([{ x: Math.min(x1, x2), pts: am }, { x: Math.max(x1, x2), pts: am }]));
+    for (const xa of BOSS) {
+      const bo = [[-0.205, 1.995], [0.205, 1.995], [0.13, 2.11], [-0.13, 2.11]];
+      const p1 = sg * (xa - 0.15), p2 = sg * (xa + 0.95);
+      parts.push(loft([{ x: Math.min(p1, p2), pts: bo }, { x: Math.max(p1, p2), pts: bo }]));
+    }
+  }
+  const local = merge(parts);
   const pre = [];
   SPANS.forEach(([a, b], k) => {
     const sm = (a + b) / 2, e1 = a - 0.6, e2 = b + 0.6;
@@ -1052,19 +1087,19 @@ function buildDeck() {
       lift(g, (x) => beamBot(x, tb));
       addSolid(G.tablier, toW(g), M.poutre, INFO.poutre(k, j));
     });
+    // Entretoises coulées en place entre les amorces
     const ent = [];
     for (let j = 0; j < 4; j++) {
-      const ta = TB[j] + 0.2, tb = TB[j + 1] - 0.2;
+      const ta = TB[j] + 0.8, tb = TB[j + 1] - 0.8;
       const pts = [[ta, slabBotDz(TB[j]) - 1.46], [tb, slabBotDz(TB[j + 1]) - 1.46], [tb, slabBotDz(tb)], [ta, slabBotDz(ta)]];
-      ent.push(deckLoft(pts, e1, e1 + 0.45), deckLoft(pts, e2 - 0.45, e2));
-      const tc = (TB[j] + TB[j + 1]) / 2;
-      for (const pd of predalleBay(e1, e2)) {
-        const p = W(pd.s, ZLR(pd.s) + slabBotDz(tc) + 0.02, tc);
-        pre.push([p.x, p.y, p.z, pd.len, 0.06, 1.6, Math.sign(tc) * Math.atan(0.025)]);
-      }
+      ent.push(deckLoft(pts, e1 + 0.4, e1 + 0.8), deckLoft(pts, e2 - 0.8, e2 - 0.4));
     }
     addSolid(G.tablier, merge(ent), M.hourdis, INFO.entretoises(k));
   });
+  for (const pd of predalleLayout()) {
+    const p = W(pd.s, predTop(pd.s, pd.tc) - 0.03, pd.tc);
+    pre.push([p.x, p.y, p.z, pd.len - 0.004, 0.06, 1.6, Math.sign(pd.tc) * Math.atan(0.025)]);
+  }
   const pim = addInstances(G.tablier, pre, M.predalle, INFO.predalles);
   // Arêtes des prédalles (joints visibles en sous-face en mode Coffrage)
   const be = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), bp = be.attributes.position;
@@ -1282,69 +1317,96 @@ const zoneAt = (ax) => ZONES_P.find(([lim]) => ax < lim - 1e-6)[1];
 function deckCages() {
   const xs = [];
   for (let k = 0; k < 17; k++) xs.push(0.15 + k * 0.3);
-  for (let x = 5.1; x <= 19.0 + 1e-6; x += 0.1) xs.push(Math.round(x * 100) / 100);
+  for (let x = 5.15; x <= 19.0 + 1e-6; x += 0.1) xs.push(Math.round(x * 100) / 100);
   const all = []; for (const x of xs) all.push(x, -x);
-  const halfW = (a) => (a >= 17.9 ? 0.2 : a <= 16.9 ? 0.125 : 0.125 + (a - 16.9) * 0.075);
   const heavy = (z) => z === 'B' || z === 'D' || z === 'F' || z === 'G';
+  const peak = (z) => z === 'B' || z === 'D' || z === 'F';
+  const TD = [-0.548, 0.837];   // direction du gousset inférieur (vers l'intérieur et le haut)
   SPANS.forEach(([a, b], k) => {
     const sm = (a + b) / 2;
     TB.forEach((tb, j) => {
       const sc = `S${k}B${j}`;
       const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
       for (const x of all) {
-        const ax = Math.abs(x), Z = zoneAt(ax), w = halfW(ax) - 0.035, d = heavy(Z) ? 14 : 10;
+        const ax = Math.abs(x), Z = zoneAt(ax), w = webHalf(ax), wf = w - 0.035, d = heavy(Z) ? 14 : 10;
+        // Étriers d'âme (rep. 9 à 16) : deux U par cours, en attente dans l'hourdis
         setTag('poutre', `etrier:${Z}`, sc);
-        bar('poutres', d, P(x, 0.05, -w), P(x, 2.12, -w));
-        bar('poutres', d, P(x, 0.05, w), P(x, 2.12, w));
+        for (const sg of [-1, 1]) {
+          const dx = sg * 0.012, y0 = 0.045, y1 = 2.13;
+          poly('poutres', d, [P(x + dx, y0 + 0.18, -sg * wf), P(x + dx, y0, -sg * wf), P(x + dx, y0, sg * wf), P(x + dx, y1, sg * wf), P(x + dx, y1, -sg * wf), P(x + dx, y1 - 0.18, -sg * wf)]);
+        }
+        // Cadre de talon en V (rep. 1 à 8) : les branches remontent le long du gousset et se croisent dans l'âme
         setTag('poutre', `talon:${Z}`, sc);
-        poly('poutres', d, [P(x, 0.045, -0.355), P(x, 0.045, 0.355), P(x, 0.175, 0.355), P(x, 0.6, w), P(x, 0.6, -w), P(x, 0.175, -0.355)], true);
+        {
+          const diag = (0.355 + wf) / -TD[0], vert = Math.max(0.28, 0.41 - (wf - 0.09) * 1.33), x2 = x + 0.025;
+          const pts = (sg) => {
+            const t0 = sg * 0.355, tE = t0 - sg * 0.548 * diag, yE = 0.205 + TD[1] * diag;
+            return [P(x2, yE + vert, tE), P(x2, yE, tE), P(x2, 0.205, t0)];
+          };
+          const L = pts(-1), R = pts(1);
+          poly('poutres', d, [...L, P(x2, 0.045, -0.355), P(x2, 0.045, 0.355), ...R.reverse()]);
+        }
+        // Épingles de gousset (rep. 17 à 24) : en X dans le haut de l'âme
+        setTag('poutre', `gousset:${Z}`, sc);
+        for (const sg of [-1, 1]) {
+          const x3 = x - 0.025, t1 = sg * 0.35, diag = (0.35 + wf) / 0.707, yb = 1.925 - diag * 0.707;
+          poly('poutres', 10, [P(x3, 1.925, sg * (0.35 + 0.21)), P(x3, 1.925, t1), P(x3, yb, -sg * wf), P(x3, yb - 0.39, -sg * wf)]);
+        }
+        // Cadres de débord de table (rep. 25 à 32 et 25A à 32A), en attente dans l'hourdis
+        for (const sg of [-1, 1]) {
+          setTag('poutre', `${sg < 0 ? 'debord-g' : 'debord-d'}:${Z}`, sc);
+          poly('poutres', 10, [P(x, 1.905, sg * 0.42), P(x, 1.905, sg * 0.75), P(x, 2.16, sg * 0.75), P(x, 2.16, sg * 0.42)], true);
+        }
+        // Armature transversale de table (rep. 33 à 40), relevée au droit des bossages en zones B, D, F
         setTag('poutre', `table:${Z}`, sc);
-        bar('poutres', 10, P(x, 1.955, -0.76), P(x, 1.955, 0.76));
+        {
+          const top = peak(Z) ? [P(x, 1.965, -0.35), P(x, 2.15, 0), P(x, 1.965, 0.35)] : [];
+          poly('poutres', 10, [P(x, 1.915, -0.085), P(x, 1.915, -0.735), P(x, 1.965, -0.735), ...top, P(x, 1.965, 0.735), P(x, 1.915, 0.735), P(x, 1.915, 0.085)]);
+        }
       }
+      // Armatures longitudinales
       const L = 19.05;
-      setTag('poutre', 'filant-talon', sc);
-      for (const [y, t] of [[0.065, -0.33], [0.065, 0.33], [0.17, -0.33], [0.17, 0.33]]) bar('poutres', 10, P(-L, y, t), P(L, y, t));
-      setTag('poutre', 'peau', sc);
-      for (let i = 0; i < 8; i++) { const y = 0.72 + i * 0.13; bar('poutres', 10, P(-L, y, -0.088), P(L, y, -0.088)); bar('poutres', 10, P(-L, y, 0.088), P(L, y, 0.088)); }
-      setTag('poutre', 'filant-table', sc);
-      for (const t of [-0.7, -0.35, 0, 0.35, 0.7]) bar('poutres', 16, P(-L, 1.955, t), P(L, 1.955, t));
+      setTag('poutre', 'filant-talon16', sc);    // rep. 42a, 42b, 43 : 5 HA16 en fond de talon
+      for (const t of [-0.32, -0.16, 0, 0.16, 0.32]) bar('poutres', 16, P(-L, 0.06, t), P(L, 0.06, t));
+      setTag('poutre', 'filant-talon10', sc);    // rep. 44, 45 : 4 HA10 sur les faces du gousset inférieur
+      for (const sg of [-1, 1]) for (const f of [0.2, 0.45]) bar('poutres', 10, P(-L, 0.205 + TD[1] * f + 0.012, sg * (0.355 + TD[0] * f + 0.012)), P(L, 0.205 + TD[1] * f + 0.012, sg * (0.355 + TD[0] * f + 0.012)));
+      setTag('poutre', 'peau', sc);               // rep. 46 à 48 : 8 HA10 par face, suivant l'élargissement de l'âme
+      const XS = [-L, -18, -9, 9, 18, L];
+      for (let i = 0; i < 8; i++) {
+        const y = 0.78 + i * 0.12;
+        for (const sg of [-1, 1]) for (let q = 0; q < XS.length - 1; q++) bar('poutres', 10, P(XS[q], y, sg * (webHalf(Math.abs(XS[q])) - 0.045)), P(XS[q + 1], y, sg * (webHalf(Math.abs(XS[q + 1])) - 0.045)));
+      }
+      setTag('poutre', 'table-long', sc);         // rep. 49 à 53 : armatures longitudinales de la table
+      for (let i = 0; i < 24; i++) { const t = -0.72 + i * (1.44 / 23); bar('poutres', 10, P(-L, 1.94, t), P(L, 1.94, t)); }
     });
-    // Entretoises d'about
-    for (const c of [a - 0.6 + 0.225, b + 0.6 - 0.225]) {
+    // Entretoises : 0,40 m centrées sur l'axe d'appui
+    for (const c of [a, b]) {
       const z = ZLR(c), topF = (t) => slabBotDz(t) - 0.06, botF = (t) => slabBotDz(t) - 1.4, sc = `S${k}`;
       setTag('entretoises', 'ent-filant', sc);
-      for (const ds of [-0.15, 0.15]) {
+      for (const ds of [-0.14, 0.14]) {
         poly('entretoises', 25, [W(c + ds, z + topF(6.4), -6.4), W(c + ds, z + topF(0), 0), W(c + ds, z + topF(6.4), 6.4)]);
         poly('entretoises', 25, [-6.4, -3.1, 0, 3.1, 6.4].map((t) => W(c + ds, z + botF(Math.abs(t) > 6 ? 6.2 : t), t)));
       }
       setTag('entretoises', 'ent-cadre', sc);
       for (let j = 0; j < 4; j++) for (let t = TB[j] + 0.3; t <= TB[j + 1] - 0.3 + 1e-6; t += 0.2) {
         const zb = z + lerp(botF(TB[j]), botF(TB[j + 1]), (t - TB[j]) / 3.1) - 0.02, zt = z + slabBotDz(t) - 0.04;
-        poly('entretoises', 10, [W(c - 0.17, zb, t), W(c + 0.17, zb, t), W(c + 0.17, zt, t), W(c - 0.17, zt, t)], true);
+        poly('entretoises', 10, [W(c - 0.16, zb, t), W(c + 0.16, zb, t), W(c + 0.16, zt, t), W(c - 0.16, zt, t)], true);
       }
     }
   });
-  // Prédalles : armatures et connecteurs en boucle (module de 3 travées = travées 1 à 3)
-  SPANS.forEach(([a, b], k) => {
-    const zb = (s, t) => ZLR(s) + slabBotDz(t) - 0.01, m = k < 3 ? 'm3' : 'm2', sc = `S${k}`;
-    for (let j = 0; j < 4; j++) {
-      const tc = (TB[j] + TB[j + 1]) / 2;
-      for (const pd of predalleBay(a - 0.6, b + 0.6)) {
-        const ty = pd.len > 0.9 ? 'pd1' : pd.len > 0.5 ? 'pd066' : 'pd043';
-        const n = Math.round(pd.len / 0.1);
-        setTag('predalles', `${m}:${ty}:trans`, sc);
-        for (let i = 0; i < n; i++) { const s = pd.s0 + (i + 0.5) * pd.len / n; bar('predalles', 10, W(s, zb(s, tc - 0.77) + 0.022, tc - 0.77), W(s, zb(s, tc + 0.77) + 0.022, tc + 0.77)); }
-        setTag('predalles', `${m}:${ty}:long`, sc);
-        for (let i = 0; i < 10; i++) { const t = tc - 0.675 + i * 0.15; bar('predalles', 10, W(pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t), W(pd.s0 + pd.len - 0.03, zb(pd.s0 + pd.len, t) + 0.034, t)); }
-        setTag('predalles', `${m}:${ty}:boucle`, sc);
-        const nc = Math.max(2, Math.floor(pd.len / 0.2 + 1e-6));
-        for (let i = 0; i < nc; i++) for (let q = 0; q < 8; q++) { const s = pd.s0 + (i + 0.5) * pd.len / nc, t = tc - 0.7 + q * 0.2; hoop(HOOPS.loops, W(s, zb(s, t) + 0.02, t)); }
-      }
-    }
-  });
-  // Hourdis : 2 nappes (la nappe inférieure passe au-dessus des prédalles)
-  const layersT = [(t) => slabTopDz(t) - 0.04, (t) => slabBotDz(t) + 0.075];
-  const layersL = [(t) => slabTopDz(t) - 0.06, (t) => slabBotDz(t) + 0.09];
+  // Prédalles : armatures et connecteurs en boucle
+  for (const pd of predalleLayout()) {
+    const [nT, nA, nQ] = PD_BARS[pd.ty], tc = pd.tc, zb = (s, t) => predTop(s, t) - 0.06;
+    setTag('predalles', `${pd.m}:${pd.ty}:trans`, pd.sc);
+    for (let i = 0; i < nT; i++) { const s = pd.s0 + (i + 0.5) * pd.len / nT; bar('predalles', 10, W(s, zb(s, tc - 0.77) + 0.022, tc - 0.77), W(s, zb(s, tc + 0.77) + 0.022, tc + 0.77)); }
+    setTag('predalles', `${pd.m}:${pd.ty}:long`, pd.sc);
+    for (let i = 0; i < 10; i++) { const t = tc - 0.675 + i * 0.15; bar('predalles', 10, W(pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t), W(pd.s0 + pd.len - 0.03, zb(pd.s0 + pd.len, t) + 0.034, t)); }
+    setTag('predalles', `${pd.m}:${pd.ty}:boucle`, pd.sc);
+    for (let i = 0; i < nA; i++) for (let q = 0; q < nQ; q++) { const s = pd.s0 + (i + 0.5) * pd.len / nA, t = tc - 0.7 + q * (1.4 / (nQ - 1)); hoop(HOOPS.loops, W(s, zb(s, t) + 0.02, t)); }
+  }
+  // Hourdis : 2 nappes au-dessus des prédalles
+  const layersT = [(t) => slabTopDz(t) - 0.04, (t) => slabBotDz(t) + 0.035];
+  const layersL = [(t) => slabTopDz(t) - 0.06, (t) => slabBotDz(t) + 0.05];
   PIECES.forEach(([s1, s2, n]) => {
     const m = n === 1 ? 'm3' : 'm2';
     for (let s = s1 + 0.05; s <= s2 - 0.05 + 1e-6; s += 0.1) {
@@ -1422,6 +1484,7 @@ function buildSteel() {
     im.userData.steel = { fam, d: +d, tags: Int32Array.from(tag) };
     steelGroups[fam].add(im); steelPick.push(im);
     if (fam === 'predalles') LOD.push({ mesh: im, max: 90 });
+    if (fam === 'poutres' && +d <= 10) LOD.push({ mesh: im, max: 140 });
   }
   const hoopSet = (geo, list, d, fam, lod) => {
     const bins = {};
@@ -2030,10 +2093,10 @@ const COUPES3D = {
     cp("Détail de l'about", 1, Kt(6.2, '-'), [0.6, Zb(0.6, 6.2), 6.2], 2.3, { fams: ['cables', 'poutres'] }),
   ],
   entretoises: [
-    cp('Sur culée C0 : coupe A-A', 0, Kx(-0.375), [-0.375, Zb(-0.375, 3.1) - 0.1, 3.1], 7.6),
-    cp('Sur culée C0 : coupe C-C', 2, Kt(1.55), [-0.375, Zb(-0.375, 1.55) + 0.2, 1.55], 2),
-    cp('Sur pile simple P1 : coupe E-E', 4, Kx(37.375), [37.375, Zb(37.375, 3.1) - 0.1, 3.1], 7.6),
-    cp('Sur pile simple P1 : coupe G-G', 6, Kt(1.55), [37.375, Zb(37.375, 1.55) + 0.2, 1.55], 2),
+    cp('Sur culée C0 : coupe A-A', 0, Kx(0), [0, Zb(0, 3.1) - 0.1, 3.1], 7.6),
+    cp('Sur culée C0 : coupe C-C', 2, Kt(1.55), [0, Zb(0, 1.55) + 0.2, 1.55], 2),
+    cp('Sur pile simple P1 : coupe E-E', 4, Kx(37), [37, Zb(37, 3.1) - 0.1, 3.1], 7.6),
+    cp('Sur pile simple P1 : coupe G-G', 6, Kt(1.55), [37, Zb(37, 1.55) + 0.2, 1.55], 2),
   ],
   hourdis: [
     cp('Coupe transversale en travée', 14, Kx(18.5), [18.5, ZLR(18.5) - 0.25, 3.2], 4.6),
@@ -2145,10 +2208,13 @@ function rowMatch(E, ti, r) {
   if (id === 'poutre') {
     if (n >= 1 && n <= 8) return { el: id, grps: [`talon:${ZN[n - 1]}`] };
     if (n >= 9 && n <= 16) return { el: id, grps: [`etrier:${ZN[n - 9]}`], note: r.rep === '16A' ? "Dans la maquette, le repère 16A d'extrémité est confondu avec les étriers de la zone G." : '' };
+    if (n >= 17 && n <= 24) return { el: id, grps: [`gousset:${ZN[n - 17]}`] };
+    if (n >= 25 && n <= 32) return { el: id, grps: [`${/A$/.test(r.rep) ? 'debord-d' : 'debord-g'}:${ZN[n - 25]}`] };
     if (n >= 33 && n <= 40) return { el: id, grps: [`table:${ZN[n - 33]}`] };
-    if (n === 42 || n === 43) return { el: id, grps: ['filant-table'], note: 'Les filants sont modélisés continus : 42a, 42b et 43 sont représentés ensemble.' };
-    if (n === 44 || n === 45) return { el: id, grps: ['filant-talon'], note: 'Les filants sont modélisés continus : 44 et 45 sont représentés ensemble.' };
+    if (n === 42 || n === 43) return { el: id, grps: ['filant-talon16'], note: 'Les 5 HA16 du fond de talon sont modélisés continus : 42a, 42b et 43 sont représentés ensemble.' };
+    if (n === 44 || n === 45) return { el: id, grps: ['filant-talon10'], note: 'Les 4 HA10 des faces du gousset inférieur sont modélisés continus : 44 et 45 sont représentés ensemble.' };
     if (n >= 46 && n <= 48) return { el: id, grps: ['peau'], note: 'Les aciers de peau sont modélisés continus : 46, 47 et 48 sont représentés ensemble.' };
+    if (n >= 49 && n <= 53) return { el: id, grps: ['table-long'], note: 'Les armatures longitudinales de la table (49 à 53) sont représentées ensemble.' };
     return null;
   }
   if (id.startsWith('pieux')) {
@@ -2170,8 +2236,7 @@ function rowMatch(E, ti, r) {
     return null;
   }
   if (id === 'predalles' || (id === 'hourdis' && n <= 12)) {
-    const m = ti === 0 ? 'm3' : 'm2', ty = n <= 3 ? 'pd1' : n <= 6 ? null : n <= 9 ? 'pd066' : 'pd043';
-    if (!ty) return null;
+    const m = ti === 0 ? 'm3' : 'm2', ty = n <= 3 ? 'pd1' : n <= 6 ? 'pd091' : n <= 9 ? 'pd066' : 'pd043';
     return { el: 'predalles', grps: [`${m}:${ty}:${['trans', 'long', 'boucle'][(n - 1) % 3]}`] };
   }
   if (id === 'hourdis') {
