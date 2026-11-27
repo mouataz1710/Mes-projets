@@ -211,6 +211,33 @@ table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-varia
 .recap span { font: 500 11.5px/1 var(--font-mono); padding: 5px 7px; border-radius: 5px; background: var(--paper); border: 1px solid var(--line); }
 .check { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
 .check b { color: var(--ok); }
+.ovl { position: absolute; z-index: 5; top: 12px; left: 12px; width: min(300px, calc(100% - 24px)); display: grid; gap: 8px; pointer-events: none; }
+.ovl > * { pointer-events: auto; }
+.c3, .repchip { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgba(10, 30, 50, .18); padding: 10px 12px 12px; }
+.c3-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.c3-nav { display: flex; align-items: center; gap: 4px; }
+.c3-nav button { width: 30px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; font: 600 15px/1 var(--font-display); }
+.c3-nav button:hover { border-color: var(--accent); }
+.c3-nav span { font: 500 11.5px var(--font-mono); color: var(--muted); white-space: nowrap; min-width: 44px; text-align: center; }
+.c3-head .eyebrow { min-width: 0; }
+.c3 h4 { margin: 4px 0 8px; font: 600 18px/1.15 var(--font-display); text-wrap: balance; }
+.c3-plan { display: grid; gap: 4px; width: 100%; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: zoom-in; text-align: left; }
+.c3-plan img { width: 100%; max-height: 150px; object-fit: contain; display: block; }
+.c3-plan span { font: 500 11px/1.3 var(--font-body); color: #3b4a58; }
+.c3-exit { margin-top: 8px; width: 100%; }
+.repchip .rep-title { margin: 2px 0 4px; font: 600 15px/1.2 var(--font-display); }
+.repchip .rep-note { margin: 0 0 8px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.c3list { display: grid; gap: 6px; }
+.c3btn { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px 10px; align-items: center; text-align: left; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; font: 500 13.5px/1.25 var(--font-body); }
+.c3btn .ico { grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font: 700 12px/1 var(--font-display); }
+.c3btn small { font: 400 11.5px/1.3 var(--font-body); color: var(--muted); }
+.c3btn:hover, .c3btn[aria-pressed="true"] { border-color: var(--accent); }
+.c3btn[aria-pressed="true"] .ico { background: var(--accent); color: var(--accent-ink); }
+.dr-sub.first { margin-top: 0; }
+.dr-sub small { text-transform: none; letter-spacing: 0; font: 400 11.5px var(--font-body); margin-left: 6px; }
+.r3d { margin-left: 6px; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 4px; font: 700 10px/1 var(--font-display); letter-spacing: .04em; padding: 3px 4px; cursor: pointer; vertical-align: 2px; }
+.r3d:hover { background: var(--accent); color: var(--accent-ink); }
+.nt tr.on td { background: color-mix(in srgb, #ffa31a 20%, var(--panel)); }
 .dossier { display: grid; gap: 4px; }
 .dossier h3 { margin: 8px 0 2px; font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .el-item { display: grid; gap: 3px; text-align: left; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; font: 500 13.5px/1.25 var(--font-body); }
@@ -280,6 +307,13 @@ table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-varia
   .drawer.wide { top: 0; height: auto; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); }
   .dr-head, .dr-body { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
   .kv div { grid-template-columns: 118px minmax(0, 1fr); }
+  .drawer.peek { height: 36%; }
+  .ovl { top: 56px; }
+  .c3, .repchip { padding: 8px 10px; }
+  .c3 h4 { font-size: 15px; margin-bottom: 6px; }
+  .c3-plan img { max-height: 64px; }
+  .c3-plan span { display: none; }
+  .c3-exit { margin-top: 6px; padding-block: 5px; }
   .cube { display: none; }
   .modes { width: 100%; }
   .modes button { flex: 1; padding-inline: 6px; }
@@ -439,6 +473,21 @@ table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-varia
         <button type="button" data-std="se" title="Isométrique sud-est">SE</button>
         <button type="button" data-std="etendu" class="ext" title="Double-clic molette">Zoom étendu</button>
       </nav>
+      <div class="ovl">
+        <div class="c3" id="c3" hidden>
+          <div class="c3-head"><p class="eyebrow" id="c3-kind">Coupe en 3D</p>
+            <div class="c3-nav"><button type="button" id="c3-prev" aria-label="Coupe précédente">‹</button><span id="c3-count"></span><button type="button" id="c3-next" aria-label="Coupe suivante">›</button></div></div>
+          <h4 id="c3-title"></h4>
+          <button type="button" class="c3-plan" id="c3-plan"><img id="c3-img" alt=""><span id="c3-cap"></span></button>
+          <button type="button" class="btn c3-exit" id="c3-exit">Quitter la coupe</button>
+        </div>
+        <div class="repchip" id="repchip" hidden>
+          <p class="eyebrow">Nomenclature en 3D</p>
+          <p class="rep-title" id="rep-title"></p>
+          <p class="rep-note" id="rep-note"></p>
+          <button type="button" class="btn" id="rep-clear">Effacer la mise en évidence</button>
+        </div>
+      </div>
 
       <aside class="drawer" id="drawer" hidden aria-labelledby="dr-title">
         <header class="dr-head">
@@ -767,22 +816,22 @@ function addInstances(group, list, mat, info, cast = true) {
    Fiches descriptives
    ===================================================================== */
 const INFO = {
-  propre: (id) => ({ el: id.startsWith('pile') ? 'pile-fut-semelle' : 'culee', k: 'Fondations', t: `Béton de propreté — ${id}`, rows: [['Épaisseur', '0,10 m'], ['Classe', 'BPE']], plans: 'PE-04 · PE-05' }),
-  semelle: (P) => ({ el: 'pile-fut-semelle', k: 'Fondations', t: `Semelle de liaison — pile ${P.id}`, rows: [['Dimensions', '9,60 × 6,00 × 1,70 m'], ['Arase (Z2)', `${fr(P.z2, 3)} NGM`], ['Fond (Z3)', `${fr(P.z3, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA32 e = 0,16, 2 directions'], ['Nappe supérieure', 'HA25 e = 0,16, 2 directions'], ['Épingles', 'HA10 e = 0,32']], plans: 'PE-05 · PE-09' }),
-  pieuxPile: (P) => ({ el: P.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4', k: 'Fondations', t: `Pieux forés — pile ${P.id}`, rows: [['Nombre', '6 pieux Ø1,20 m'], ['Longueur', `${fr(P.z3 - P.zp)} m`], ['Recépage / pointe', `${fr(P.z3, 3)} / ${fr(P.zp, 3)} NGM`], ['Entraxes', '3,60 m × 3,60 m'], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-05 · PE-08' }),
-  pieuxCulee: (C) => ({ el: 'pieux-culees', k: 'Fondations', t: `Pieux forés — culée ${C.id}`, rows: [['Nombre', '5 pieux Ø1,20 m, entraxe 3,10 m'], ['Longueur', '15,00 m'], ['Recépage / pointe', `${fr(C.z2, 3)} / ${fr(C.z3, 3)} NGM`], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-04 · PE-08' }),
-  fut: (P) => ({ el: 'pile-fut-semelle', k: 'Appuis', t: `Fût de la pile ${P.id}`, rows: [['Section', 'creuse oblongue 3,50 × 2,35 m'], ['Parois', '0,40 m (R = 1,175 / 0,775 m)'], ['Hauteur', `6,00 m, de ${fr(P.z2, 3)} à ${fr(P.z1, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Verticales', 'HA20 sur 2 faces, e ≈ 0,11 à 0,18'], ['Cerces', 'HA12 e = 0,10 (zones d\'about) / 0,20'], ['Épingles', 'HA10']], plans: 'PE-05 · PE-09' }),
-  chevetre: (P) => ({ el: 'pile-chevetre', k: 'Appuis', t: `Chevêtre de la pile ${P.id}`, rows: [['Dimensions', '14,00 × 2,65 m'], ['Hauteur', '2,50 m en rive, 2,675 m dans l\'axe (évasement 1,50 m)'], ['Base (Z1)', `${fr(P.z1, 3)} NGM`], ['Appuis', P.double ? 'pile double : 2 lignes à ±0,65 m, joint de chaussée' : '2 lignes d\'appareils à ±0,625 m'], ['Béton', 'B30 (C30/37)'], ['Armatures', '24 HA32 en fibre sup., 24 HA25 en fibre inf.'], ['Cadres et peau', 'HA14 e = 0,25']], plans: 'PE-05 · PE-10' }),
-  butee: (id) => ({ el: id.startsWith('pile') ? 'pile-chevetre' : 'culee', k: 'Appuis', t: `Butées de sécurité — ${id}`, rows: [['Largeur', '1,401 m'], ['Hauteur', '0,62 à 0,64 m'], ['Contact', 'plaque d\'élastomère collée, 20 mm']], plans: 'PE-04 · PE-05' }),
-  appareils: (id, n) => ({ el: 'appareils-appui', k: 'Appuis', t: `Appareils d'appui — ${id}`, rows: [['Nombre', `${n} appareils`], ['Type', 'élastomère fretté 350 × 450 × 7(12+4)'], ['Support', 'bossages en béton, platesformes de vérinage 400 × 400']], plans: 'PE-04 · PE-05' }),
-  chevCulee: (C) => ({ el: 'culee', k: 'Appuis', t: `Chevêtre de la culée ${C.id}`, rows: [['Dimensions', '14,00 × 2,10 m, h = 1,50 à 1,675 m'], ['Assise des appareils (Z1)', `${fr(C.z1, 3)} NGM`], ['Base (Z2)', `${fr(C.z2, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Armatures', 'HA25 e = 0,10 sup. et inf., cadres HA10 e = 0,20']], plans: 'PE-04 · PE-11' }),
-  gardeGreve: (C) => ({ el: 'culee', k: 'Appuis', t: `Mur garde-grève — ${C.id}`, rows: [['Épaisseur', '0,30 m, tête 0,73 m'], ['Hauteur', '≈ 2,47 m'], ['Joint', '70 mm avec l\'about du tablier'], ['Armatures', 'HA14 e = 0,10 verticales, HA14 e = 0,20 horizontales'], ['Corbeau', 'appui de la dalle de transition']], plans: 'PE-04 · PE-11' }),
-  murs: (C) => ({ el: 'culee', k: 'Appuis', t: `Murs en retour — ${C.id}`, rows: [['Dimensions', '0,30 × 5,00 m'], ['Hauteur', 'variable, 0,50 à 3,97 m'], ['Armatures', 'HA12 e = 0,20 sur 2 faces']], plans: 'PE-04 · PE-11' }),
-  dalle: (C) => ({ el: 'dalle-transition', k: 'Appuis', t: `Dalle de transition — ${C.id}`, rows: [['Dimensions', '13,00 × 3,00 × 0,30 m'], ['Pente', '5 %'], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA14 e = 0,15 et HA12 e = 0,15'], ['Nappe supérieure', 'HA10 e = 0,30'], ['Goujons', 'DX25, L = 0,40 m, e = 2,00 m']], plans: 'PE-04 · PE-12' }),
-  poutre: (k, j) => ({ el: 'poutre', k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, 0,40 m aux abouts'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
-  hourdis: (n) => ({ el: 'hourdis', k: 'Tablier', t: `Hourdis — tablier ${n} (${n === 1 ? 'C0–P3' : 'P3–C5'})`, rows: [['Épaisseur', '0,20 m, dont prédalles de 60 mm'], ['Largeur', '14,00 m, dévers 2,5 % en toit'], ['Continuité', n === 1 ? 'dalles de continuité sur P1 et P2' : 'dalle de continuité sur P4'], ['Béton', 'B35'], ['Armatures', 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes'], ['Joints', 'culées et pile double P3']], plans: 'PE-06 · PE-16' }),
+  propre: (id) => ({ el: id.startsWith('pile') ? 'pile-fut-semelle' : 'culee', sc: id.split(' ')[1], k: 'Fondations', t: `Béton de propreté — ${id}`, rows: [['Épaisseur', '0,10 m'], ['Classe', 'BPE']], plans: 'PE-04 · PE-05' }),
+  semelle: (P) => ({ el: 'pile-fut-semelle', sc: P.id, k: 'Fondations', t: `Semelle de liaison — pile ${P.id}`, rows: [['Dimensions', '9,60 × 6,00 × 1,70 m'], ['Arase (Z2)', `${fr(P.z2, 3)} NGM`], ['Fond (Z3)', `${fr(P.z3, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA32 e = 0,16, 2 directions'], ['Nappe supérieure', 'HA25 e = 0,16, 2 directions'], ['Épingles', 'HA10 e = 0,32']], plans: 'PE-05 · PE-09' }),
+  pieuxPile: (P) => ({ el: P.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4', sc: P.id, k: 'Fondations', t: `Pieux forés — pile ${P.id}`, rows: [['Nombre', '6 pieux Ø1,20 m'], ['Longueur', `${fr(P.z3 - P.zp)} m`], ['Recépage / pointe', `${fr(P.z3, 3)} / ${fr(P.zp, 3)} NGM`], ['Entraxes', '3,60 m × 3,60 m'], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-05 · PE-08' }),
+  pieuxCulee: (C) => ({ el: 'pieux-culees', sc: C.id, k: 'Fondations', t: `Pieux forés — culée ${C.id}`, rows: [['Nombre', '5 pieux Ø1,20 m, entraxe 3,10 m'], ['Longueur', '15,00 m'], ['Recépage / pointe', `${fr(C.z2, 3)} / ${fr(C.z3, 3)} NGM`], ['Béton', 'B25 (C25/30), enrobage 7 cm'], ['Armatures', '16 HA25, cerces HA20 e = 0,10 / 0,15 / 0,20'], ['Auscultation', '3 tubes Ø50/60 + 1 tube Ø102/114']], plans: 'PE-04 · PE-08' }),
+  fut: (P) => ({ el: 'pile-fut-semelle', sc: P.id, k: 'Appuis', t: `Fût de la pile ${P.id}`, rows: [['Section', 'creuse oblongue 3,50 × 2,35 m'], ['Parois', '0,40 m (R = 1,175 / 0,775 m)'], ['Hauteur', `6,00 m, de ${fr(P.z2, 3)} à ${fr(P.z1, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Verticales', 'HA20 sur 2 faces, e ≈ 0,11 à 0,18'], ['Cerces', 'HA12 e = 0,10 (zones d\'about) / 0,20'], ['Épingles', 'HA10']], plans: 'PE-05 · PE-09' }),
+  chevetre: (P) => ({ el: 'pile-chevetre', sc: P.id, k: 'Appuis', t: `Chevêtre de la pile ${P.id}`, rows: [['Dimensions', '14,00 × 2,65 m'], ['Hauteur', '2,50 m en rive, 2,675 m dans l\'axe (évasement 1,50 m)'], ['Base (Z1)', `${fr(P.z1, 3)} NGM`], ['Appuis', P.double ? 'pile double : 2 lignes à ±0,65 m, joint de chaussée' : '2 lignes d\'appareils à ±0,625 m'], ['Béton', 'B30 (C30/37)'], ['Armatures', '24 HA32 en fibre sup., 24 HA25 en fibre inf.'], ['Cadres et peau', 'HA14 e = 0,25']], plans: 'PE-05 · PE-10' }),
+  butee: (id) => ({ el: id.startsWith('pile') ? 'pile-chevetre' : 'culee', sc: id.split(' ')[1], k: 'Appuis', t: `Butées de sécurité — ${id}`, rows: [['Largeur', '1,401 m'], ['Hauteur', '0,62 à 0,64 m'], ['Contact', 'plaque d\'élastomère collée, 20 mm']], plans: 'PE-04 · PE-05' }),
+  appareils: (id, n) => ({ el: 'appareils-appui', sc: id.split(' ')[1], k: 'Appuis', t: `Appareils d'appui — ${id}`, rows: [['Nombre', `${n} appareils`], ['Type', 'élastomère fretté 350 × 450 × 7(12+4)'], ['Support', 'bossages en béton, platesformes de vérinage 400 × 400']], plans: 'PE-04 · PE-05' }),
+  chevCulee: (C) => ({ el: 'culee', sc: C.id, k: 'Appuis', t: `Chevêtre de la culée ${C.id}`, rows: [['Dimensions', '14,00 × 2,10 m, h = 1,50 à 1,675 m'], ['Assise des appareils (Z1)', `${fr(C.z1, 3)} NGM`], ['Base (Z2)', `${fr(C.z2, 3)} NGM`], ['Béton', 'B30 (C30/37)'], ['Armatures', 'HA25 e = 0,10 sup. et inf., cadres HA10 e = 0,20']], plans: 'PE-04 · PE-11' }),
+  gardeGreve: (C) => ({ el: 'culee', sc: C.id, k: 'Appuis', t: `Mur garde-grève — ${C.id}`, rows: [['Épaisseur', '0,30 m, tête 0,73 m'], ['Hauteur', '≈ 2,47 m'], ['Joint', '70 mm avec l\'about du tablier'], ['Armatures', 'HA14 e = 0,10 verticales, HA14 e = 0,20 horizontales'], ['Corbeau', 'appui de la dalle de transition']], plans: 'PE-04 · PE-11' }),
+  murs: (C) => ({ el: 'culee', sc: C.id, k: 'Appuis', t: `Murs en retour — ${C.id}`, rows: [['Dimensions', '0,30 × 5,00 m'], ['Hauteur', 'variable, 0,50 à 3,97 m'], ['Armatures', 'HA12 e = 0,20 sur 2 faces']], plans: 'PE-04 · PE-11' }),
+  dalle: (C) => ({ el: 'dalle-transition', sc: C.id, k: 'Appuis', t: `Dalle de transition — ${C.id}`, rows: [['Dimensions', '13,00 × 3,00 × 0,30 m'], ['Pente', '5 %'], ['Béton', 'B30 (C30/37)'], ['Nappe inférieure', 'HA14 e = 0,15 et HA12 e = 0,15'], ['Nappe supérieure', 'HA10 e = 0,30'], ['Goujons', 'DX25, L = 0,40 m, e = 2,00 m']], plans: 'PE-04 · PE-12' }),
+  poutre: (k, j) => ({ el: 'poutre', sc: `S${k}B${j}`, k: 'Tablier', t: `Poutre VIPP n° ${j + 1} — ${spanName(k)}`, rows: [['Longueur', '38,20 m (portée 37,00 m)'], ['Hauteur', '2,00 m'], ['Table / talon', '1,60 m / 0,80 m'], ['Âme', '0,25 m, 0,40 m aux abouts'], ['Béton', 'B45, préfabriquée'], ['Précontrainte', '5 × 7T15S + 3 × 9T15S, post-tension'], ['Étriers', 'HA10 e = 0,30 au centre puis 0,10 ; HA14 en zones B, D, F'], ['Appuis', 'élastomère 350 × 450 × 7(12+4)']], plans: 'PE-06 · PE-13 · PE-14' }),
+  hourdis: (n) => ({ el: 'hourdis', sc: n === 1 ? 'S0' : 'S3', k: 'Tablier', t: `Hourdis — tablier ${n} (${n === 1 ? 'C0–P3' : 'P3–C5'})`, rows: [['Épaisseur', '0,20 m, dont prédalles de 60 mm'], ['Largeur', '14,00 m, dévers 2,5 % en toit'], ['Continuité', n === 1 ? 'dalles de continuité sur P1 et P2' : 'dalle de continuité sur P4'], ['Béton', 'B35'], ['Armatures', 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes'], ['Joints', 'culées et pile double P3']], plans: 'PE-06 · PE-16' }),
   predalles: { el: 'predalles', k: 'Tablier', t: 'Prédalles préfabriquées', rows: [['Section', 'ép. 60 mm × 1,60 m, appui de 5 cm sur chaque table de poutre'], ['Courante', '1,000 m · 720 u · 10 HA10 e = 0,10 + 10 HA10 e = 0,15 + 40 boucles'], ['Intermédiaire', '0,910 m · 12 u · 9 HA10 + 10 HA10 + 36 boucles'], ['About', '0,660 m · 20 u · 6 HA10 + 10 HA10 + 24 boucles'], ['About', '0,430 m · 16 u · 4 HA10 + 10 HA10 + 16 boucles'], ['Connecteurs', 'boucles HA10 e = 0,20, liaison avec l\'hourdis coulé en place'], ['Rôle', 'coffrage perdu et nappe inférieure de l\'hourdis entre poutres'], ['Calepinage', 'simplifié : about 0,660 + 36 courantes + about 0,430 par travée et par baie']], plans: 'PE-06 · PE-16' },
-  entretoises: (k) => ({ el: 'entretoises', k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,45 m'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces préfabriquées B45 et clavage coulé en place'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
+  entretoises: (k) => ({ el: 'entretoises', sc: `S${k}`, k: 'Tablier', t: `Entretoises d'about — ${spanName(k)}`, rows: [['Épaisseur', '0,45 m'], ['Hauteur', '1,46 m sous l\'hourdis'], ['Exécution', 'amorces préfabriquées B45 et clavage coulé en place'], ['Armatures', 'filants HA25 (HA32 sur piles simples), cadres HA10–HA12'], ['Vérinage', 'encoches pour vérins de soulèvement']], plans: 'PE-06 · PE-15' }),
   chaussee: { el: 'ouvrage', k: 'Équipements', t: 'Chaussée sur ouvrage', rows: [['Profil', '2 × 3,50 m + 2 × 0,50 m + bandes cyclables 2 × 1,50 m'], ['Revêtement', 'enrobé 60 mm sur étanchéité 5 mm'], ['Dévers', '2,5 % en toit'], ['Pente', '0,50 %']], plans: 'PE-03 · PE-07' },
   trottoirs: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Trottoirs', rows: [['Largeur', '1,50 m, bordure T1 comprise'], ['Pente', '2 % vers la chaussée'], ['Réseaux', '5 fourreaux PVC Ø110 par trottoir']], plans: 'PE-07' },
   corniches: { el: 'corniches-garde-corps', k: 'Équipements', t: 'Corniches préfabriquées', rows: [['Éléments', '1,215 m, béton armé'], ['Armatures', 'HA10 e = 0,08 et 0,20, HA8'], ['Rôle', 'larmier et support du garde-corps']], plans: 'PE-07' },
@@ -1109,65 +1158,104 @@ function buildEquip() {
 
 /* =====================================================================
    Ferraillage et précontrainte (construits à la demande)
+   Chaque barre porte une étiquette { el, grp, sc } : élément du dossier,
+   groupe de repères de la nomenclature, et instance (pile, culée, travée…).
    ===================================================================== */
 const STEEL = {};
+const TAGS = [], TAGI = {};
+let CUR = 0;
+const setTag = (el, grp, sc) => { const k = `${el}|${grp}|${sc}`; CUR = TAGI[k] ?? (TAGI[k] = TAGS.push({ el, grp, sc }) - 1); };
+setTag('', '', '');
 const HOOPS = { pieux: [], futO: [], futI: [], loops: [] };
+const hoop = (list, p) => list.push({ p, tag: CUR });
 const LOD = [];
-const bar = (fam, d, a, b) => { const k = Math.floor((a.x + b.x) / 80); (((STEEL[fam] ||= {})[d] ||= {})[k] ||= []).push(a.x, a.y, a.z, b.x, b.y, b.z); };
+const bar = (fam, d, a, b) => {
+  const k = Math.floor((a.x + b.x) / 80);
+  const o = (((STEEL[fam] ||= {})[d] ||= {})[k] ||= { seg: [], tag: [] });
+  o.seg.push(a.x, a.y, a.z, b.x, b.y, b.z); o.tag.push(CUR);
+};
 const poly = (fam, d, pts, closed) => { for (let i = 0; i < pts.length - 1; i++) bar(fam, d, pts[i], pts[i + 1]); if (closed) bar(fam, d, pts[pts.length - 1], pts[0]); };
+const spanAt = (s) => { for (let k = 0; k < SPANS.length; k++) if (s <= SPANS[k][1] + 0.62) return k; return SPANS.length - 1; };
 
-function pieuCage(s, t, ztop, zbot) {
+function pieuCage(s, t, ztop, zbot, el, sc) {
   const r = 0.4975;
+  setTag(el, 'vert', sc);
   for (let k = 0; k < 16; k++) { const a = (k + 0.5) / 16 * Math.PI * 2, c = Math.cos(a) * r, d = Math.sin(a) * r; bar('pieux', 25, W(s + c, zbot + 0.1, t + d), W(s + c, ztop + 1.0, t + d)); }
   let z = ztop + 0.92;
-  while (z > zbot + 0.12) { HOOPS.pieux.push(W(s, z, t)); const dz = ztop - z; z -= dz < 0 ? 0.2 : dz < 3 ? 0.1 : 0.15; }
+  while (z > zbot + 0.12) {
+    const dz = ztop - z;
+    setTag(el, dz < 0 ? 'cerce-1' : dz < 3 ? 'cerce-2' : 'cerce-3', sc);
+    hoop(HOOPS.pieux, W(s, z, t));
+    z -= dz < 0 ? 0.2 : dz < 3 ? 0.1 : 0.15;
+  }
+  setTag(el, 'tube', sc);
   for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + 0.4; bar('pieux', 60, W(s + 0.4 * Math.cos(a), zbot + 0.05, t + 0.4 * Math.sin(a)), W(s + 0.4 * Math.cos(a), ztop + 0.6, t + 0.4 * Math.sin(a))); }
   bar('pieux', 114, W(s, zbot + 0.5, t), W(s, ztop + 0.6, t));
 }
 function pileCages(P) {
-  const s = P.s;
-  for (const ds of [-1.8, 1.8]) for (const dt of [-3.6, 0, 3.6]) pieuCage(s + ds, dt, P.z3, P.zp);
-  // Semelle
+  const s = P.s, sc = P.id, elP = P.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4';
+  for (const ds of [-1.8, 1.8]) for (const dt of [-3.6, 0, 3.6]) pieuCage(s + ds, dt, P.z3, P.zp, elP, sc);
+  // Semelle (PE-09) : rep. 2 et 4 dans le sens 9,60 m, rep. 1 et 3 dans le sens 6,00 m
+  const E = 'pile-fut-semelle';
   const zb = P.z3 + 0.066, zb2 = P.z3 + 0.098, zt = P.z2 - 0.06, zt2 = P.z2 - 0.09;
   for (let x = -2.92; x <= 2.921; x += 0.16) {
+    setTag(E, 'sem-inf-t', sc);
     poly('semelles', 32, [W(s + x, zt - 0.05, -4.72), W(s + x, zb, -4.72), W(s + x, zb, 4.72), W(s + x, zt - 0.05, 4.72)]);
+    setTag(E, 'sem-sup-t', sc);
     bar('semelles', 25, W(s + x, zt, -4.72), W(s + x, zt, 4.72));
   }
-  for (let y = -4.72; y <= 4.721; y += 0.16) { bar('semelles', 32, W(s - 2.92, zb2, y), W(s + 2.92, zb2, y)); bar('semelles', 25, W(s - 2.92, zt2, y), W(s + 2.92, zt2, y)); }
+  for (let y = -4.72; y <= 4.721; y += 0.16) {
+    setTag(E, 'sem-inf-s', sc); bar('semelles', 32, W(s - 2.92, zb2, y), W(s + 2.92, zb2, y));
+    setTag(E, 'sem-sup-s', sc); bar('semelles', 25, W(s - 2.92, zt2, y), W(s + 2.92, zt2, y));
+  }
+  setTag(E, 'sem-epingle', sc);
   for (let x = -2.88; x <= 2.881; x += 0.32) for (let y = -4.64; y <= 4.641; y += 0.32) bar('semelles', 10, W(s + x, zb, y), W(s + x, zt, y));
   // Fût
+  setTag(E, 'fut-vert', sc);
   for (const R of [1.115, 0.835]) for (const [ds, dt] of oblongSamples(R, 0.575, 0.14)) bar('futs', 20, W(s + ds, P.z3 + 0.15, dt), W(s + ds, P.z1 + 1.6, dt));
+  setTag(E, 'fut-cerce', sc);
   let z = P.z2 + 0.06;
-  while (z < P.z1 - 0.04) { HOOPS.futO.push(W(s, z, 0)); HOOPS.futI.push(W(s, z, 0)); z += (z - P.z2 < 1.5 || P.z1 - z < 1.5) ? 0.1 : 0.2; }
+  while (z < P.z1 - 0.04) { hoop(HOOPS.futO, W(s, z, 0)); hoop(HOOPS.futI, W(s, z, 0)); z += (z - P.z2 < 1.5 || P.z1 - z < 1.5) ? 0.1 : 0.2; }
+  setTag(E, 'fut-epingle', sc);
   for (let ze = P.z2 + 0.2; ze < P.z1 - 0.1; ze += 0.4) for (let k = 0; k < 4; k++) {
     const n = k % 2 ? 6 : 3;
     for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, [a1, b1] = oblongAt(0.815, 0.575, k, f), [a2, b2] = oblongAt(1.135, 0.575, k, f); bar('futs', 10, W(s + a1, ze, b1), W(s + a2, ze, b2)); }
   }
-  // Chevêtre
-  const z1 = P.z1, top = (t) => z1 + 2.675 - 0.025 * Math.abs(t);
+  // Chevêtre (PE-10)
+  const C = 'pile-chevetre', z1 = P.z1, top = (t) => z1 + 2.675 - 0.025 * Math.abs(t);
   const bot = (t) => { const a = Math.abs(t); return a <= 1.85 ? z1 : z1 + 1.5 * Math.min(1, (a - 1.85) / 5.15); };
   for (let i = 0; i < 24; i++) {
     const ss = s - 1.265 + i * (2.53 / 23);
+    setTag(C, 'chev-sup', sc);
     poly('chevetres', 32, [W(ss, top(6.94) - 0.9, -6.94), W(ss, top(6.94) - 0.06, -6.94), W(ss, top(0) - 0.06, 0), W(ss, top(6.94) - 0.06, 6.94), W(ss, top(6.94) - 0.9, 6.94)]);
+    setTag(C, 'chev-inf', sc);
     poly('chevetres', 25, [W(ss, bot(6.94) + 0.9, -6.94), W(ss, bot(6.94) + 0.06, -6.94), W(ss, z1 + 0.06, -1.85), W(ss, z1 + 0.06, 1.85), W(ss, bot(6.94) + 0.06, 6.94), W(ss, bot(6.94) + 0.9, 6.94)]);
   }
+  setTag(C, 'chev-cadre', sc);
   for (let t = -6.9; t <= 6.9 + 1e-6; t += 0.25) poly('chevetres', 14, [W(s - 1.28, bot(t) + 0.045, t), W(s + 1.28, bot(t) + 0.045, t), W(s + 1.28, top(t) - 0.045, t), W(s - 1.28, top(t) - 0.045, t)], true);
+  setTag(C, 'chev-peau', sc);
   for (let zz = z1 + 0.3; zz < z1 + 2.45; zz += 0.25) { const a = zz >= z1 + 1.5 ? 6.94 : Math.min(6.94, 1.85 + 5.15 * (zz - z1 - 0.06) / 1.5); for (const ds of [-1.285, 1.285]) bar('chevetres', 14, W(s + ds, zz, -a), W(s + ds, zz, a)); }
 }
 function culeeCages(C) {
-  const U = (u) => C.s + C.dir * u, z2 = C.z2, top = (t) => z2 + 1.675 - 0.025 * Math.abs(t);
-  for (const t of TB) pieuCage(C.s, t, z2, C.z3);
+  const U = (u) => C.s + C.dir * u, z2 = C.z2, top = (t) => z2 + 1.675 - 0.025 * Math.abs(t), sc = C.id, E = 'culee';
+  for (const t of TB) pieuCage(C.s, t, z2, C.z3, 'pieux-culees', sc);
   for (let i = 0; i < 20; i++) {
     const s = U(-1.34 + i * (1.98 / 19));
+    setTag(E, 'cul-chev-sup', sc);
     poly('culees', 25, [W(s, top(6.94) - 0.86, -6.94), W(s, top(6.94) - 0.06, -6.94), W(s, top(0) - 0.06, 0), W(s, top(6.94) - 0.06, 6.94), W(s, top(6.94) - 0.86, 6.94)]);
+    setTag(E, 'cul-chev-inf', sc);
     bar('culees', 25, W(s, z2 + 0.06, -6.94), W(s, z2 + 0.06, 6.94));
   }
+  setTag(E, 'cul-cadre', sc);
   for (let t = -6.9; t <= 6.9 + 1e-6; t += 0.2) { const a = U(-1.36), b = U(0.66); poly('culees', 10, [W(a, z2 + 0.045, t), W(b, z2 + 0.045, t), W(b, top(t) - 0.045, t), W(a, top(t) - 0.045, t)], true); }
   const zg = ZLR(U(-0.9)) - 0.065;
+  setTag(E, 'gg-vert', sc);
   for (let t = -6.65; t <= 6.65 + 1e-6; t += 0.1) for (const u of [-1.365, -1.135]) bar('culees', 14, W(U(u), z2 + 0.3, t), W(U(u), zg - 0.025 * Math.abs(t) - 0.05, t));
+  setTag(E, 'gg-horiz', sc);
   for (let z = z2 + 1.7; z < zg - 0.25; z += 0.2) for (const u of [-1.37, -1.13]) bar('culees', 14, W(U(u), z, -6.65), W(U(u), z, 6.65));
   const wtop = (u) => ZLR(U(u)) + 0.13, zEnd = wtop(-5.67) - 0.5;
   const wbot = (u) => (u >= -1.4 ? z2 : z2 + 0.3 + (zEnd - z2 - 0.3) * ((-1.4 - u) / 4.27));
+  setTag(E, 'murs', sc);
   for (const sg of [-1, 1]) for (const tt of [6.76, 6.94]) {
     const t = sg * tt;
     for (let u = -5.6; u <= -0.72; u += 0.2) bar('culees', 12, W(U(u), wbot(u) + 0.05, t), W(U(u), wtop(u) - 0.05, t));
@@ -1178,69 +1266,94 @@ function culeeCages(C) {
       bar('culees', 12, W(U(umin), z, t), W(U(-0.72), z, t));
     }
   }
-  const zd = (u) => zg - 0.35 - 0.05 * (-1.4 - u);
+  // Dalle de transition (PE-12)
+  const D = 'dalle-transition', zd = (u) => zg - 0.35 - 0.05 * (-1.4 - u);
+  setTag(D, 'dt-inf-long', sc);
   for (let t = -6.45; t <= 6.45 + 1e-6; t += 0.15) bar('culees', 14, W(U(-1.45), zd(-1.45) - 0.265, t), W(U(-4.35), zd(-4.35) - 0.265, t));
+  setTag(D, 'dt-inf-trans', sc);
   for (let u = -1.45; u >= -4.35 - 1e-6; u -= 0.15) bar('culees', 12, W(U(u), zd(u) - 0.25, -6.45), W(U(u), zd(u) - 0.25, 6.45));
+  setTag(D, 'dt-sup', sc);
   for (let t = -6.45; t <= 6.45 + 1e-6; t += 0.3) bar('culees', 10, W(U(-1.45), zd(-1.45) - 0.04, t), W(U(-4.35), zd(-4.35) - 0.04, t));
   for (let u = -1.45; u >= -4.35 - 1e-6; u -= 0.3) bar('culees', 10, W(U(u), zd(u) - 0.05, -6.45), W(U(u), zd(u) - 0.05, 6.45));
 }
+// Zones d'armatures transversales de la poutre (PE-14), depuis l'axe de la poutre
+const ZONES_P = [[5.1, '0'], [8.1, 'A'], [9.2, 'B'], [11.4, 'C'], [12.5, 'D'], [14.7, 'E'], [15.8, 'F'], [99, 'G']];
+const zoneAt = (ax) => ZONES_P.find(([lim]) => ax < lim - 1e-6)[1];
 function deckCages() {
   const xs = [];
   for (let k = 0; k < 17; k++) xs.push(0.15 + k * 0.3);
   for (let x = 5.1; x <= 19.0 + 1e-6; x += 0.1) xs.push(Math.round(x * 100) / 100);
   const all = []; for (const x of xs) all.push(x, -x);
   const halfW = (a) => (a >= 17.9 ? 0.2 : a <= 16.9 ? 0.125 : 0.125 + (a - 16.9) * 0.075);
-  const heavy = (a) => (a >= 8.1 && a < 9.2) || (a >= 11.4 && a < 12.5) || (a >= 14.7 && a < 15.8);
-  SPANS.forEach(([a, b]) => {
+  const heavy = (z) => z === 'B' || z === 'D' || z === 'F' || z === 'G';
+  SPANS.forEach(([a, b], k) => {
     const sm = (a + b) / 2;
-    for (const tb of TB) {
+    TB.forEach((tb, j) => {
+      const sc = `S${k}B${j}`;
       const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
       for (const x of all) {
-        const ax = Math.abs(x), w = halfW(ax) - 0.035, d = heavy(ax) ? 14 : 10;
+        const ax = Math.abs(x), Z = zoneAt(ax), w = halfW(ax) - 0.035, d = heavy(Z) ? 14 : 10;
+        setTag('poutre', `etrier:${Z}`, sc);
         bar('poutres', d, P(x, 0.05, -w), P(x, 2.12, -w));
         bar('poutres', d, P(x, 0.05, w), P(x, 2.12, w));
-        poly('poutres', 10, [P(x, 0.045, -0.355), P(x, 0.045, 0.355), P(x, 0.175, 0.355), P(x, 0.6, w), P(x, 0.6, -w), P(x, 0.175, -0.355)], true);
+        setTag('poutre', `talon:${Z}`, sc);
+        poly('poutres', d, [P(x, 0.045, -0.355), P(x, 0.045, 0.355), P(x, 0.175, 0.355), P(x, 0.6, w), P(x, 0.6, -w), P(x, 0.175, -0.355)], true);
+        setTag('poutre', `table:${Z}`, sc);
         bar('poutres', 10, P(x, 1.955, -0.76), P(x, 1.955, 0.76));
       }
       const L = 19.05;
-      for (const [y, t] of [[0.065, -0.33], [0.065, -0.2], [0.065, 0.2], [0.065, 0.33], [0.17, -0.33], [0.17, 0.33]]) bar('poutres', 12, P(-L, y, t), P(L, y, t));
-      for (let k = 0; k < 8; k++) { const y = 0.72 + k * 0.13; bar('poutres', 10, P(-L, y, -0.088), P(L, y, -0.088)); bar('poutres', 10, P(-L, y, 0.088), P(L, y, 0.088)); }
+      setTag('poutre', 'filant-talon', sc);
+      for (const [y, t] of [[0.065, -0.33], [0.065, 0.33], [0.17, -0.33], [0.17, 0.33]]) bar('poutres', 10, P(-L, y, t), P(L, y, t));
+      setTag('poutre', 'peau', sc);
+      for (let i = 0; i < 8; i++) { const y = 0.72 + i * 0.13; bar('poutres', 10, P(-L, y, -0.088), P(L, y, -0.088)); bar('poutres', 10, P(-L, y, 0.088), P(L, y, 0.088)); }
+      setTag('poutre', 'filant-table', sc);
       for (const t of [-0.7, -0.35, 0, 0.35, 0.7]) bar('poutres', 16, P(-L, 1.955, t), P(L, 1.955, t));
-    }
+    });
     // Entretoises d'about
     for (const c of [a - 0.6 + 0.225, b + 0.6 - 0.225]) {
-      const z = ZLR(c), topF = (t) => slabBotDz(t) - 0.06, botF = (t) => slabBotDz(t) - 1.4;
+      const z = ZLR(c), topF = (t) => slabBotDz(t) - 0.06, botF = (t) => slabBotDz(t) - 1.4, sc = `S${k}`;
+      setTag('entretoises', 'ent-filant', sc);
       for (const ds of [-0.15, 0.15]) {
         poly('entretoises', 25, [W(c + ds, z + topF(6.4), -6.4), W(c + ds, z + topF(0), 0), W(c + ds, z + topF(6.4), 6.4)]);
         poly('entretoises', 25, [-6.4, -3.1, 0, 3.1, 6.4].map((t) => W(c + ds, z + botF(Math.abs(t) > 6 ? 6.2 : t), t)));
       }
+      setTag('entretoises', 'ent-cadre', sc);
       for (let j = 0; j < 4; j++) for (let t = TB[j] + 0.3; t <= TB[j + 1] - 0.3 + 1e-6; t += 0.2) {
         const zb = z + lerp(botF(TB[j]), botF(TB[j + 1]), (t - TB[j]) / 3.1) - 0.02, zt = z + slabBotDz(t) - 0.04;
         poly('entretoises', 10, [W(c - 0.17, zb, t), W(c + 0.17, zb, t), W(c + 0.17, zt, t), W(c - 0.17, zt, t)], true);
       }
     }
   });
-  // Prédalles : armatures et connecteurs en boucle
-  SPANS.forEach(([a, b]) => {
-    const zb = (s, t) => ZLR(s) + slabBotDz(t) - 0.01;
+  // Prédalles : armatures et connecteurs en boucle (module de 3 travées = travées 1 à 3)
+  SPANS.forEach(([a, b], k) => {
+    const zb = (s, t) => ZLR(s) + slabBotDz(t) - 0.01, m = k < 3 ? 'm3' : 'm2', sc = `S${k}`;
     for (let j = 0; j < 4; j++) {
       const tc = (TB[j] + TB[j + 1]) / 2;
       for (const pd of predalleBay(a - 0.6, b + 0.6)) {
+        const ty = pd.len > 0.9 ? 'pd1' : pd.len > 0.5 ? 'pd066' : 'pd043';
         const n = Math.round(pd.len / 0.1);
+        setTag('predalles', `${m}:${ty}:trans`, sc);
         for (let i = 0; i < n; i++) { const s = pd.s0 + (i + 0.5) * pd.len / n; bar('predalles', 10, W(s, zb(s, tc - 0.77) + 0.022, tc - 0.77), W(s, zb(s, tc + 0.77) + 0.022, tc + 0.77)); }
-        for (let k = 0; k < 10; k++) { const t = tc - 0.675 + k * 0.15; bar('predalles', 10, W(pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t), W(pd.s0 + pd.len - 0.03, zb(pd.s0 + pd.len, t) + 0.034, t)); }
+        setTag('predalles', `${m}:${ty}:long`, sc);
+        for (let i = 0; i < 10; i++) { const t = tc - 0.675 + i * 0.15; bar('predalles', 10, W(pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t), W(pd.s0 + pd.len - 0.03, zb(pd.s0 + pd.len, t) + 0.034, t)); }
+        setTag('predalles', `${m}:${ty}:boucle`, sc);
         const nc = Math.max(2, Math.floor(pd.len / 0.2 + 1e-6));
-        for (let i = 0; i < nc; i++) for (let k = 0; k < 8; k++) { const s = pd.s0 + (i + 0.5) * pd.len / nc, t = tc - 0.7 + k * 0.2; HOOPS.loops.push(W(s, zb(s, t) + 0.02, t)); }
+        for (let i = 0; i < nc; i++) for (let q = 0; q < 8; q++) { const s = pd.s0 + (i + 0.5) * pd.len / nc, t = tc - 0.7 + q * 0.2; hoop(HOOPS.loops, W(s, zb(s, t) + 0.02, t)); }
       }
     }
   });
   // Hourdis : 2 nappes (la nappe inférieure passe au-dessus des prédalles)
   const layersT = [(t) => slabTopDz(t) - 0.04, (t) => slabBotDz(t) + 0.075];
   const layersL = [(t) => slabTopDz(t) - 0.06, (t) => slabBotDz(t) + 0.09];
-  for (const [s1, s2] of PIECES) {
-    for (let s = s1 + 0.05; s <= s2 - 0.05 + 1e-6; s += 0.1) { const z = ZLR(s); for (const f of layersT) poly('hourdis', 16, [W(s, z + f(6.86), -6.86), W(s, z + f(0), 0), W(s, z + f(6.86), 6.86)]); }
+  PIECES.forEach(([s1, s2, n]) => {
+    const m = n === 1 ? 'm3' : 'm2';
+    for (let s = s1 + 0.05; s <= s2 - 0.05 + 1e-6; s += 0.1) {
+      setTag('hourdis', `${m}:trans`, `S${spanAt(s)}`);
+      const z = ZLR(s); for (const f of layersT) poly('hourdis', 16, [W(s, z + f(6.86), -6.86), W(s, z + f(0), 0), W(s, z + f(6.86), 6.86)]);
+    }
+    setTag('hourdis', `${m}:long`, `S${spanAt((s1 + s2) / 2)}`);
     for (let t = -6.82; t <= 6.82 + 1e-6; t += 0.15) for (const f of layersL) bar('hourdis', 14, W(s1 + 0.05, ZLR(s1 + 0.05) + f(t), t), W(s2 - 0.05, ZLR(s2 - 0.05) + f(t), t));
-  }
+  });
 }
 // Câbles : profils du plan PE-13 (abscisse depuis la mi-travée, hauteur depuis la sous-face de la poutre)
 const CABLES = [
@@ -1261,12 +1374,12 @@ function cableY(c, a) {
 }
 function cableT(c, a) { return c.fam === 1 ? c.t0 * (1 - smooth((a - 6) / 10)) : c.t0 * (1 - smooth((a - c.xp + 0.5) / 3.5)); }
 function cablesBuild() {
-  SPANS.forEach(([a, b]) => {
-    const tubes = [], anchors = [];
+  SPANS.forEach(([a, b], k) => {
     const sm = (a + b) / 2;
-    for (const tb of TB) {
-      const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
-      for (const c of CABLES) {
+    for (const c of CABLES) {
+      const tubes = [], anchors = [];
+      for (const tb of TB) {
+        const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
         const xe = c.fam === 1 ? 19.05 : c.xa, pts = [], N = 76;
         for (let i = 0; i <= N; i++) { const x = -xe + 2 * xe * i / N, ax = Math.abs(x); pts.push(P(x, cableY(c, ax), cableT(c, ax))); }
         tubes.push(strip(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, c.fam === 1 ? 0.0325 : 0.035, 6, false), true));
@@ -1276,14 +1389,17 @@ function cablesBuild() {
           g.translate(p.x, p.y, p.z); anchors.push(strip(g, true));
         }
       }
+      const cm = new THREE.Mesh(mergeGeometries(tubes, false), PRESTRESS_MAT);
+      const am = new THREE.Mesh(mergeGeometries(anchors, false), ANCHOR_MAT);
+      cm.userData.steel = { fam: 'cables', n: c.n, sc: `S${k}` };
+      am.userData.steel = { fam: 'cables', n: c.n, sc: `S${k}`, anchor: true };
+      steelGroups.cables.add(cm, am);
+      steelPick.push(cm, am);
     }
-    const cm = new THREE.Mesh(mergeGeometries(tubes, false), PRESTRESS_MAT);
-    const am = new THREE.Mesh(mergeGeometries(anchors, false), ANCHOR_MAT);
-    cm.userData.steel = am.userData.steel = { fam: 'cables' };
-    steelGroups.cables.add(cm, am);
-    steelPick.push(cm, am);
   });
 }
+const STEEL_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.3 });
+const _col = new THREE.Color();
 let steelBuilt = false;
 function buildSteel() {
   PILES.forEach(pileCages);
@@ -1293,26 +1409,28 @@ function buildSteel() {
   const unit6 = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), unit4 = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
   const up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Mx = new THREE.Matrix4();
   for (const fam in STEEL) for (const d in STEEL[fam]) for (const key in STEEL[fam][d]) {
-    const arr = STEEL[fam][d][key], n = arr.length / 6, r = (d / 2000) * 1.15;
-    const im = new THREE.InstancedMesh(d <= 12 ? unit4 : unit6, steelMat(d), n);
+    const { seg, tag } = STEEL[fam][d][key], n = seg.length / 6, r = (d / 2000) * 1.15;
+    const im = new THREE.InstancedMesh(d <= 12 ? unit4 : unit6, STEEL_MAT, n);
+    _col.setHex(DIA_COL[d]);
     for (let i = 0; i < n; i++) {
-      A.fromArray(arr, i * 6); B.fromArray(arr, i * 6 + 3); D.subVectors(B, A);
+      A.fromArray(seg, i * 6); B.fromArray(seg, i * 6 + 3); D.subVectors(B, A);
       const len = D.length() || 0.001;
       Q.setFromUnitVectors(up, D.divideScalar(len)); S.set(r, len, r);
-      Mx.compose(A.add(B).multiplyScalar(0.5), Q, S); im.setMatrixAt(i, Mx);
+      Mx.compose(A.add(B).multiplyScalar(0.5), Q, S); im.setMatrixAt(i, Mx); im.setColorAt(i, _col);
     }
     im.computeBoundingSphere();
-    im.userData.steel = { fam, d: +d };
+    im.userData.steel = { fam, d: +d, tags: Int32Array.from(tag) };
     steelGroups[fam].add(im); steelPick.push(im);
     if (fam === 'predalles') LOD.push({ mesh: im, max: 90 });
   }
   const hoopSet = (geo, list, d, fam, lod) => {
     const bins = {};
-    for (const p of list) (bins[Math.floor(p.x / 40)] ||= []).push(p);
+    for (const h of list) (bins[Math.floor(h.p.x / 40)] ||= []).push(h);
     for (const key in bins) {
-      const L = bins[key], im = new THREE.InstancedMesh(geo, steelMat(d), L.length), m = new THREE.Matrix4();
-      L.forEach((p, i) => { m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); });
-      im.computeBoundingSphere(); im.userData.steel = { fam, d };
+      const L = bins[key], im = new THREE.InstancedMesh(geo, STEEL_MAT, L.length), m = new THREE.Matrix4();
+      _col.setHex(DIA_COL[d]);
+      L.forEach((h, i) => { m.makeTranslation(h.p.x, h.p.y, h.p.z); im.setMatrixAt(i, m); im.setColorAt(i, _col); });
+      im.computeBoundingSphere(); im.userData.steel = { fam, d, tags: Int32Array.from(L.map((h) => h.tag)) };
       steelGroups[fam].add(im); steelPick.push(im);
       if (lod) LOD.push({ mesh: im, max: lod });
     }
@@ -1516,6 +1634,7 @@ function setFams(list) {
 }
 async function applyView(name) {
   const v = VIEWS[name];
+  if (C3.on) await exitCoupe();
   if (v.mode && v.mode !== mode) await setMode(v.mode);
   if (v.fams) { setFams(v.fams); focused = true; } else if (focused) { setFams(null); focused = false; }
   cutX.on = v.cut !== undefined; if (v.cut !== undefined) cutX.s = v.cut;
@@ -1558,6 +1677,8 @@ function clearSelection() { unhighlight(); closeDrawer(); req(); }
 
 const DR = { el: null, info: null, tab: 'fiche', filter: '' };
 function openDrawer(o) {
+  clearRep();
+  $('#drawer').classList.remove('peek');
   Object.assign(DR, { el: null, info: null, tab: 'fiche', filter: '' }, o);
   const E = ELS[DR.el];
   $('#dr-kind').textContent = DR.info?.k || E?.group || 'Élément';
@@ -1572,9 +1693,13 @@ function openDrawer(o) {
   $('.cube').hidden = true;
   document.querySelectorAll('.el-item').forEach((b) => b.setAttribute('aria-current', String(b.dataset.el === DR.el)));
   renderTab();
+  updateViewOffset();
 }
 function closeDrawer() {
+  clearRep();
   $('#drawer').hidden = true;
+  $('#drawer').classList.remove('peek');
+  updateViewOffset();
   $('.cube').hidden = false;
   document.querySelectorAll('.el-item').forEach((b) => b.setAttribute('aria-current', 'false'));
 }
@@ -1583,7 +1708,7 @@ function renderTab() {
   const E = ELS[DR.el], body = $('#dr-body');
   body.innerHTML = DR.tab === 'details' ? detailsHTML(E) : DR.tab === 'nomen' ? nomenHTML(E) : ficheHTML(E);
   body.scrollTop = 0;
-  if (DR.tab === 'nomen') { $('#nm-q').value = DR.filter; applyFilter(); }
+  if (DR.tab === 'nomen') { $('#nm-q').value = DR.filter; applyFilter(); markRows(); }
 }
 function ficheHTML(E) {
   let h = '';
@@ -1601,7 +1726,9 @@ const gallery = (E) => [...E.details.map((d) => ({ ...d, kind: 'Vue de détail' 
 function detailsHTML(E) {
   const g = gallery(E), nd = E.details.length;
   const card = (d, i) => `<button type="button" class="thumb" data-lx="${i}"><span class="ph"><img loading="lazy" decoding="async" src="${esc(d.src)}" alt="${esc(d.title)}"></span><span>${esc(d.title)}</span><small>${esc(d.plan)}</small></button>`;
-  return `<div class="thumbs">${g.slice(0, nd).map(card).join('')}</div><p class="dr-sub">Planches complètes</p><div class="thumbs">${g.slice(nd).map((d, i) => card(d, i + nd)).join('')}</div>`;
+  const cs = COUPES3D[E.id] || [];
+  const c3h = cs.length ? `<p class="dr-sub first">Coupes en 3D <small>la maquette est coupée au droit de la coupe du plan</small></p><div class="c3list">${cs.map((c, i) => `<button type="button" class="c3btn" data-c3="${i}" aria-pressed="${C3.on && C3.el === E.id && C3.i === i}"><span class="ico" aria-hidden="true">3D</span><span>${esc(c.name)}</span>${c.ref >= 0 && E.details[c.ref] ? `<small>Plan ${esc(E.details[c.ref].plan)} · ${esc(E.details[c.ref].title)}</small>` : ''}</button>`).join('')}</div><p class="dr-sub">Vues du plan</p>` : '';
+  return c3h + `<div class="thumbs">${g.slice(0, nd).map(card).join('')}</div><p class="dr-sub">Planches complètes</p><div class="thumbs">${g.slice(nd).map((d, i) => card(d, i + nd)).join('')}</div>`;
 }
 function sprHTML(E, r, maxW = 118, maxH = 50) {
   const [x, y, w, h] = r.sp, k = Math.min(maxW / w, maxH / h, 0.75);
@@ -1614,7 +1741,7 @@ function nomenHTML(E) {
     if (nm.kind === 'cables') {
       const L = nm.rows.reduce((a, r) => a + r.L, 0), K = nm.rows.reduce((a, r) => a + r.kg, 0);
       h += '<div class="tw"><table class="nt"><thead><tr><th>Câble</th><th>Type</th><th>Famille</th><th>Allong. G / D (mm)</th><th>L. dév. (m)</th><th>Masse (kg)</th></tr></thead><tbody>'
-        + nm.rows.map((r) => `<tr data-q="${r.n} ${r.type}"><td class="rep">${r.n}</td><td>${r.type}</td><td>${r.fam === 1 ? '1re' : '2e'}</td><td class="n">${r.gauche} / ${r.droit}</td><td class="n">${fr(r.L, 3)}</td><td class="n">${fr(r.kg, 1)}</td></tr>`).join('')
+        + nm.rows.map((r, ri) => `<tr data-q="${r.n} ${r.type}" data-ti="${ti}" data-ri="${ri}"><td class="rep">${r.n}<button type="button" class="r3d" data-t="${ti}" data-r="${ri}" aria-label="Voir le câble ${r.n} en 3D">3D</button></td><td>${r.type}</td><td>${r.fam === 1 ? '1re' : '2e'}</td><td class="n">${r.gauche} / ${r.droit}</td><td class="n">${fr(r.L, 3)}</td><td class="n">${fr(r.kg, 1)}</td></tr>`).join('')
         + `</tbody><tfoot><tr><td colspan="4">Total pour une poutre</td><td class="n">${fr(L, 3)}</td><td class="n">${fr(K, 1)}</td></tr></tfoot></table></div>`
         + `<p class="check">Masse calculée avec 7 850 kg/m³ sur la section nominale des câbles. Pour 25 poutres : ${fr(K * 25 / 1000, 1)} t, <b>cohérent avec l'avant-métré (58 730 kg)</b>.</p>`;
     } else {
@@ -1624,7 +1751,7 @@ function nomenHTML(E) {
       nm.rows.forEach((r, ri) => {
         if (nm.zoned && r.zone !== zone) { zone = r.zone; h += `<tr class="zone"><td colspan="7">${esc(zone)}</td></tr>`; }
         const q = `${r.rep} ${r.t}${r.d} ${r.zone || ''} ${r.des || ''}`.toUpperCase();
-        h += `<tr data-q="${esc(q)}"><td class="rep">${esc(r.rep)}${r.des ? `<span class="des">${esc(r.des)}</span>` : ''}</td><td>${r.t}${r.d}</td>`
+        h += `<tr data-q="${esc(q)}" data-ti="${ti}" data-ri="${ri}"><td class="rep">${esc(r.rep)}<button type="button" class="r3d" data-t="${ti}" data-r="${ri}" aria-label="Voir le repère ${esc(r.rep)} en 3D">3D</button>${r.des ? `<span class="des">${esc(r.des)}</span>` : ''}</td><td>${r.t}${r.d}</td>`
           + `<td>${r.sp && E.sprite ? `<button type="button" class="fac" data-t="${ti}" data-r="${ri}" aria-label="Agrandir le croquis du repère ${esc(r.rep)}">${sprHTML(E, r)}</button>` : ''}</td>`
           + `<td class="n">${nf(r.pe, 0)} × ${nf(r.el, 0)}<small>= ${nf(r.tot, 0)}${r.esp ? ` · e ${nf(r.esp)}` : ''}</small>${r.man ? `<small>mandrin ${nf(r.man, 0)} cm</small>` : ''}</td><td class="n">${nf(r.lu)}${r.star ? '*' : ''}</td><td class="n"><b>${nf(r.lt)}</b></td><td class="n">${nf(r.kg, 1)}</td></tr>`;
       });
@@ -1721,12 +1848,16 @@ function zoomLx(f, cx, cy) {
 
 /* ---------- Fiche : événements ---------- */
 $('#dr-close').addEventListener('click', clearSelection);
-$('#dr-wide').addEventListener('click', () => { const w = $('#drawer').classList.toggle('wide'); $('#dr-wide').setAttribute('aria-pressed', String(w)); $('#dr-wide').textContent = w ? 'Réduire' : 'Agrandir'; });
-document.querySelectorAll('.dr-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { DR.tab = b.dataset.tab; renderTab(); }));
+$('#dr-wide').addEventListener('click', () => { const w = $('#drawer').classList.toggle('wide'); $('#drawer').classList.remove('peek'); $('#dr-wide').setAttribute('aria-pressed', String(w)); $('#dr-wide').textContent = w ? 'Réduire' : 'Agrandir'; updateViewOffset(); });
+document.querySelectorAll('.dr-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { DR.tab = b.dataset.tab; $('#drawer').classList.remove('peek'); renderTab(); }));
 $('#dr-body').addEventListener('click', (e) => {
   const E = ELS[DR.el];
   const go = e.target.closest('[data-go]');
   if (go) { DR.tab = go.dataset.go; renderTab(); return; }
+  const c3b = e.target.closest('[data-c3]');
+  if (c3b && E) { enterCoupe(E.id, +c3b.dataset.c3); return; }
+  const r3 = e.target.closest('.r3d');
+  if (r3 && E) { showRep3D(E, +r3.dataset.t, +r3.dataset.r); return; }
   const th = e.target.closest('[data-lx]');
   if (th && E) { openLightbox(gallery(E), +th.dataset.lx); return; }
   const fc = e.target.closest('.fac');
@@ -1744,6 +1875,7 @@ $('#dr-body').addEventListener('input', (e) => { if (e.target.id === 'nm-q') app
 /* ---------- Liste du dossier et mise en évidence ---------- */
 function focusElement(id) {
   const E = ELS[id]; if (!E) return;
+  if (C3.on) exitCoupe();
   unhighlight();
   $('#panel').classList.remove('open'); $('#panel-toggle').setAttribute('aria-expanded', 'false');
   if (id === 'precontrainte') { applyView('cables').then(() => openDrawer({ el: id })); return; }
@@ -1798,18 +1930,388 @@ function pick(e) {
   const o = hit.object;
   if (o.userData.steel) {
     const sd = o.userData.steel;
-    let el = FAM_EL[sd.fam];
-    if (sd.fam === 'pieux') {
-      const s = hit.point.x + X0, sp = SUP.reduce((a, b) => (Math.abs(b.s - s) < Math.abs(a.s - s) ? b : a));
-      el = sp.kind === 'culee' ? 'pieux-culees' : sp.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4';
+    const tg = o.isInstancedMesh ? TAGS[sd.tags[hit.instanceId]] : { el: 'precontrainte', grp: `cable:${sd.n}`, sc: sd.sc };
+    const el = tg.el || FAM_EL[sd.fam];
+    openDrawer({ el, info: { ...steelInfo(sd), el, sc: tg.sc }, tab: 'nomen' });
+    if (!selectByTag(tg, sd.d)) {
+      DR.filter = sd.d && sd.d < 60 && sd.fam !== 'cables' ? `HA${sd.d}` : '';
+      const q = $('#nm-q'); if (q) { q.value = DR.filter; applyFilter(); }
     }
-    openDrawer({ el, info: steelInfo(sd), tab: 'nomen', filter: sd.d && sd.d < 60 && sd.fam !== 'cables' ? `HA${sd.d}` : '' });
     req();
     return;
   }
   highlight([o]);
   openDrawer({ el: o.userData.info?.el, info: o.userData.info });
 }
+
+/* =====================================================================
+   Coupes en 3D et nomenclature en 3D
+   ===================================================================== */
+const isMobile = () => matchMedia('(max-width: 860px)').matches;
+function updateViewOffset() {
+  const Wd = host.clientWidth, Hd = host.clientHeight, dr = $('#drawer');
+  if (Wd && Hd && !isMobile() && !dr.hidden && !dr.classList.contains('wide')) camera.setViewOffset(Wd, Hd, Math.round((dr.offsetWidth + 12) / 2), 0, Wd, Hd);
+  else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); req();
+}
+const peek = (on) => { if (isMobile()) $('#drawer').classList.toggle('peek', on); };
+
+// Plans de coupe : axe x (le long du pont), t (transversal), z (vertical), ou normale quelconque [ns, nz, nt]
+const Kx = (v, keep = '-') => ({ n: [keep === '-' ? -1 : 1, 0, 0], p: [v, 0, 0] });
+const Kt = (v, keep = '+') => ({ n: [0, 0, keep === '-' ? -1 : 1], p: [0, 0, v] });
+const Kz = (v, keep = '-') => ({ n: [0, keep === '-' ? -1 : 1, 0], p: [0, v, 0] });
+const slabCut = (s, t, dz) => ({ n: [0.00494, -1, -0.025], p: [s, ZLR(s) + slabTopDz(t) - dz, t] });
+const cp = (name, ref, plane, c, r, o = {}) => ({ name, ref, plane, c, r, ...o });
+const Zb = (s, t) => ZLR(s) + slabBotDz(t) - 1.0;
+const COUPES3D = {
+  ouvrage: [
+    cp('Coupe transversale en travée', 1, Kx(18.5), [18.5, 153.2, 0], 9),
+    cp('Coupe transversale sur la pile P2', 1, Kx(75.875), [75.875, 146.5, 0], 12),
+    cp('Coupe transversale sur la culée C0', 1, Kx(-0.3), [-0.3, 147.5, 0], 11),
+    cp("Coupe longitudinale dans l'axe", 0, Kt(0.2), [37, 148, 0], 34),
+  ],
+  'pieux-culees': [
+    cp('Coupe verticale sur les pieux de C0', 0, Kt(0), [0, 143.3, 0], 8.5),
+    cp('Coupe A-A (tête des pieux)', 2, Kz(148.6), [0, 148.6, 0], 8),
+    cp('Coupe B-B (partie courante)', 3, Kz(140), [0, 140, 0], 8),
+  ],
+  'pieux-p3-p4': [
+    cp('Coupe verticale sur les pieux de P4', 0, Kt(0), [152.425, 137.9, 0], 6.5),
+    cp('Coupe A-A (tête des pieux)', 1, Kz(141.6), [152.425, 141.6, 0], 6),
+    cp('Coupe B-B (partie courante)', 2, Kz(136), [152.425, 136, 0], 6),
+  ],
+  'pieux-p1-p2': [
+    cp('Coupe verticale sur les pieux de P2', 0, Kt(0), [75.875, 138.5, 0], 5.5),
+    cp('Coupe A-A (tête des pieux)', 1, Kz(141.2), [75.875, 141.2, 0], 6),
+    cp('Coupe B-B (partie courante)', 2, Kz(137), [75.875, 137, 0], 6),
+  ],
+  'pile-fut-semelle': [
+    cp('Coupe B-B : semelle et fût', 0, Kx(75.875), [75.875, 147.2, 0], 7),
+    cp('Coupe A-A', 1, Kt(0), [75.875, 147.2, 0], 6),
+    cp('Vue en plan : nappe supérieure de la semelle', 2, Kz(144.13), [75.875, 144, 0], 6.5),
+    cp('Coupe C-C : pied du fût', 3, Kz(145.1), [75.875, 145.1, 0], 3.2),
+    cp('Coupe D-D : mi-hauteur du fût', 3, Kz(147.2), [75.875, 147.2, 0], 3.2),
+    cp('Coupe E-E : tête du fût', 3, Kz(149.5), [75.875, 149.5, 0], 3.2),
+  ],
+  'pile-chevetre': [
+    cp('Coupe A-A : élévation du chevêtre', 0, Kx(75.875), [75.875, 151.5, 0], 7.8),
+    cp('Coupe B-B (horizontale)', 1, Kz(151.3), [75.875, 151.3, 0], 7.6),
+    cp('Vue en plan C-C', 2, Kz(152.7), [75.875, 152.7, 0], 7.6),
+    cp("Coupe E-E (dans l'axe)", 4, Kt(0), [75.875, 151.5, 0], 3.4),
+    cp('Coupe F-F (évasement)', 5, Kt(4.5), [75.875, 152, 4.5], 3),
+    cp('Coupe G-G (butée)', 6, Kt(1.55), [75.875, 152.6, 1.55], 2.2),
+  ],
+  culee: [
+    cp('Coupe A-A : élévation', 0, Kx(-0.3), [-0.3, 152.6, 0], 8.2),
+    cp('Coupe B-B (horizontale du chevêtre)', 1, Kz(151.6), [-0.4, 151.6, 0], 7.8),
+    cp('Vue en plan C-C', 2, Kz(152.45), [-1.5, 152.45, 0], 8),
+    cp('Coupe D-D (garde-grève)', 3, Kx(-1.25), [-1.25, 153, 0], 7.8),
+    cp("Coupe E-E (dans l'axe)", 4, Kt(0), [-1.8, 152.6, 0], 4.5),
+    cp('Coupe F-F (mur en retour aval)', 5, Kt(6.85, '-'), [-3, 153, 6.85], 4.2),
+    cp('Coupe G-G', 6, Kt(3.1), [-1.8, 152.6, 3.1], 4.5),
+    cp('Coupe H-H (mur en retour amont)', 7, Kt(-6.85), [-3, 153, -6.85], 4.2),
+  ],
+  'dalle-transition': [
+    cp('Vue en plan', 0, Kz(154.52), [-2.9, 154.4, 0], 7.4),
+    cp('Coupe transversale', 1, Kx(-2.9), [-2.9, 154.4, 0], 7.4),
+    cp('Coupe longitudinale', 2, Kt(0), [-2.6, 154.3, 0], 2.8),
+  ],
+  poutre: [
+    cp('1/2 élévation : armatures de la poutre de rive', 0, Kt(6.2, '-'), [9.5, Zb(9.5, 6.2), 6.2], 10.5),
+    ...[['0-0', '0', 16.0], ['A-A', 'A', 11.9], ['B-B', 'B', 9.85], ['C-C', 'C', 8.2], ['D-D', 'D', 6.55], ['E-E', 'E', 4.9], ['F-F', 'F', 3.25], ['G-G', 'G', 1.1]]
+      .map(([n, z, s]) => cp(`Coupe ${n} (zone ${z})`, 1, Kx(s), [s, Zb(s, 6.2), 6.2], 1.6)),
+    cp("Détail d'about", 5, Kt(6.2, '-'), [0.3, Zb(0.3, 6.2), 6.2], 2.4),
+  ],
+  precontrainte: [
+    cp('1/2 élévation des câbles', 0, Kt(6.2, '-'), [9.5, Zb(9.5, 6.2), 6.2], 10.5, { fams: ['cables'] }),
+    cp('Coupe à mi-travée (PM 0)', 2, Kx(18.5), [18.5, Zb(18.5, 6.2), 6.2], 1.5),
+    cp('Coupe PM 10 m', 2, Kx(8.5), [8.5, Zb(8.5, 6.2), 6.2], 1.5),
+    cp('Coupe PM 18,50 m (about)', 4, Kx(0.05), [0.05, Zb(0.05, 6.2), 6.2], 1.6),
+    cp("Détail de l'about", 1, Kt(6.2, '-'), [0.6, Zb(0.6, 6.2), 6.2], 2.3, { fams: ['cables', 'poutres'] }),
+  ],
+  entretoises: [
+    cp('Sur culée C0 : coupe A-A', 0, Kx(-0.375), [-0.375, Zb(-0.375, 3.1) - 0.1, 3.1], 7.6),
+    cp('Sur culée C0 : coupe C-C', 2, Kt(1.55), [-0.375, Zb(-0.375, 1.55) + 0.2, 1.55], 2),
+    cp('Sur pile simple P1 : coupe E-E', 4, Kx(37.375), [37.375, Zb(37.375, 3.1) - 0.1, 3.1], 7.6),
+    cp('Sur pile simple P1 : coupe G-G', 6, Kt(1.55), [37.375, Zb(37.375, 1.55) + 0.2, 1.55], 2),
+  ],
+  hourdis: [
+    cp('Coupe transversale en travée', 14, Kx(18.5), [18.5, ZLR(18.5) - 0.25, 3.2], 4.6),
+    cp('Nappe supérieure (vue en plan)', 0, slabCut(18.5, 3.5, 0.025), [18.5, ZLR(18.5) - 0.2, 3.5], 3.6, { fams: ['hourdis'] }),
+    cp('Nappe inférieure (vue en plan)', 0, slabCut(18.5, 3.5, 0.11), [18.5, ZLR(18.5) - 0.25, 3.5], 3.6, { fams: ['hourdis'] }),
+    cp('Dalle de continuité sur P1', 5, Kt(1.55), [37.6, ZLR(37.6) - 0.3, 1.55], 2.8),
+    cp('Joint sur la pile double P3', 15, Kt(1.55), [114.15, ZLR(114.15) - 0.3, 1.55], 2.8),
+  ],
+  predalles: [
+    cp('Prédalles courantes : armatures et connecteurs', 0, null, [10.3, ZLR(10.3) - 0.3, 1.55], 1.4, { ghost: true, fams: ['predalles'] }),
+    cp('Prédalles : coupe transversale', 1, Kx(10.3), [10.3, ZLR(10.3) - 0.3, 1.55], 1.7),
+    cp("Prédalles d'about (culée C0)", 4, null, [0.6, ZLR(0.6) - 0.3, 1.55], 1.4, { ghost: true, fams: ['predalles'] }),
+  ],
+  'appareils-appui': [
+    cp('Coupe A-A sous une poutre (P2)', 0, Kt(0), [75.25, 153.0, 0], 1.6),
+    cp('Coupe B-B sur pile simple P2', 2, Kx(75.25), [75.25, 152.9, 3.1], 4.2),
+    cp('Coupe B-B sur culée C0', 1, Kx(0), [0, 152.6, 3.1], 4.2),
+    cp('Coupe B-B sur la pile double P3', 3, Kx(113.5), [113.5, 153.2, 3.1], 4.2),
+  ],
+  joints: [
+    cp('Joint de chaussée sur culée C0', 0, Kt(2), [-0.65, 154.75, 2], 1.4),
+    cp('Joint de chaussée sur la pile double P3', 1, Kt(2), [114.15, 155.45, 2], 1.4),
+    cp('Joint de trottoir sur culée C0', 2, Kt(6), [-0.65, 154.9, 6], 1.4),
+  ],
+  'corniches-garde-corps': [
+    cp('Coupe transversale de la rive aval', 2, Kx(18.5), [18.5, 155.2, 6.3], 1.7),
+    cp('Coupe transversale de la rive amont', 2, Kx(18.5), [18.5, 155.2, -6.3], 1.7),
+  ],
+  assainissement: [
+    cp('Coupe sur une gargouille (rive aval)', 4, Kx(18.2), [18.2, 155.0, 5.42], 1.3),
+    cp('Coupe transversale fonctionnelle', 3, Kx(18.2), [18.2, 154.5, 3], 8),
+  ],
+};
+
+const C3 = { on: false, el: null, i: 0, saved: null, hidden: [] };
+const planeOf = (pl) => {
+  const n = new THREE.Vector3(pl.n[0], pl.n[1], pl.n[2]).normalize();
+  return new THREE.Plane().setFromNormalAndCoplanarPoint(n, W(pl.p[0] || 0, pl.p[1] || Z0, pl.p[2] || 0));
+};
+async function enterCoupe(id, i) {
+  const list = COUPES3D[id]; if (!list || !list[i]) return;
+  if (!steelBuilt) { setLoading('Génération du ferraillage et des câbles de précontrainte…'); await tick(); buildSteel(); setLoading(null); }
+  if (!C3.on) C3.saved = { mode, terrain: terrainMode };
+  C3.on = true; C3.el = id; C3.i = i;
+  applyCoupe();
+}
+function applyCoupe() {
+  const c = COUPES3D[C3.el][C3.i], E = ELS[C3.el];
+  unhighlight();
+  if (REP.key !== null) clearRep();
+  for (const o of C3.hidden) o.visible = true;
+  C3.hidden = [];
+  const gc = isDark ? 0x8fa7ba : 0xa9bccb;
+  for (const mt of concreteMats) {
+    if (c.ghost) { mt.transparent = true; mt.opacity = mt.userData.ghost; mt.depthWrite = false; mt.color.setHex(gc); mt.side = THREE.FrontSide; }
+    else { mt.transparent = false; mt.opacity = 1; mt.depthWrite = true; mt.color.setHex(mt.userData.base); mt.side = THREE.DoubleSide; }
+    mt.needsUpdate = true;
+  }
+  if (ROCK_MAT) { ROCK_MAT.transparent = false; ROCK_MAT.opacity = 1; ROCK_MAT.depthWrite = true; ROCK_MAT.needsUpdate = true; }
+  CUT.on.value = c.ghost || !c.plane ? 0 : 1;
+  ensureEdges();
+  EDGE_MAT.opacity = 0.3;
+  for (const e of edgeLines) e.visible = !c.ghost;
+  G.steel.visible = true;
+  for (const f of FAM_KEYS) steelGroups[f].visible = c.fams ? c.fams.includes(f) : $(`[data-fam="${f}"]`).checked;
+  for (const k of ['terrain', 'water', 'flood', 'rocks', 'annot']) G[k].visible = false;
+  sun.castShadow = false;
+  renderer.clippingPlanes = c.plane ? [planeOf(c.plane)] : [];
+  // caméra : du côté retiré, en vue légèrement oblique
+  const tgt = W(...c.c);
+  let dir;
+  if (c.plane) {
+    const b = new THREE.Vector3(-c.plane.n[0], -c.plane.n[1], -c.plane.n[2]).normalize();
+    dir = Math.abs(b.y) > 0.7 ? b.clone().add(new THREE.Vector3(-0.42, 0, 0.55)) : b.clone().add(new THREE.Vector3(-b.z * 0.45, 0.34, b.x * 0.45));
+  } else dir = new THREE.Vector3(0.5, 1, 0.7);
+  dir.normalize();
+  const dist = c.r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.95;
+  flyTo(tgt.clone().addScaledVector(dir, dist), tgt);
+  $('#c3').hidden = false;
+  $('#c3-kind').textContent = `Coupe en 3D · ${E ? E.name : ''}`;
+  $('#c3-title').textContent = c.name;
+  $('#c3-count').textContent = `${C3.i + 1} / ${COUPES3D[C3.el].length}`;
+  const d = E && c.ref >= 0 ? E.details[c.ref] : null;
+  $('#c3-plan').hidden = !d;
+  if (d) { $('#c3-img').src = d.src; $('#c3-img').alt = d.title; $('#c3-cap').textContent = `Plan ${d.plan} · ${d.title}`; }
+  document.querySelectorAll('[data-c3]').forEach((b) => b.setAttribute('aria-pressed', String(DR.el === C3.el && +b.dataset.c3 === C3.i)));
+  peek(true);
+  changed();
+}
+async function exitCoupe() {
+  if (!C3.on) return;
+  C3.on = false;
+  for (const o of C3.hidden) o.visible = true;
+  C3.hidden = [];
+  $('#c3').hidden = true;
+  for (const [id, g] of Object.entries(layerMap)) G[g].visible = $('#' + id).checked;
+  for (const f of FAM_KEYS) steelGroups[f].visible = $(`[data-fam="${f}"]`).checked;
+  applyTerrain(C3.saved.terrain);
+  await setMode(C3.saved.mode);
+  document.querySelectorAll('[data-c3]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+}
+
+/* ---------- Nomenclature en 3D ---------- */
+const ZN = ['0', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
+function rowMatch(E, ti, r) {
+  const id = E.id, n = parseInt(r.rep, 10);
+  if (id === 'precontrainte') return { el: id, grps: [`cable:${r.n}`] };
+  if (r.t === 'DX') return null;
+  if (id === 'poutre') {
+    if (n >= 1 && n <= 8) return { el: id, grps: [`talon:${ZN[n - 1]}`] };
+    if (n >= 9 && n <= 16) return { el: id, grps: [`etrier:${ZN[n - 9]}`], note: r.rep === '16A' ? "Dans la maquette, le repère 16A d'extrémité est confondu avec les étriers de la zone G." : '' };
+    if (n >= 33 && n <= 40) return { el: id, grps: [`table:${ZN[n - 33]}`] };
+    if (n === 42 || n === 43) return { el: id, grps: ['filant-table'], note: 'Les filants sont modélisés continus : 42a, 42b et 43 sont représentés ensemble.' };
+    if (n === 44 || n === 45) return { el: id, grps: ['filant-talon'], note: 'Les filants sont modélisés continus : 44 et 45 sont représentés ensemble.' };
+    if (n >= 46 && n <= 48) return { el: id, grps: ['peau'], note: 'Les aciers de peau sont modélisés continus : 46, 47 et 48 sont représentés ensemble.' };
+    return null;
+  }
+  if (id.startsWith('pieux')) {
+    if (r.d === 20 && n >= 1 && n <= 3) return { el: id, grps: [`cerce-${n}`] };
+    if (r.d === 25) return { el: id, grps: ['vert'], note: id === 'pieux-culees' ? 'Les 16 HA25 sont modélisés continus : 4, 4A, 5 et 5A sont représentés ensemble.' : '' };
+    return null;
+  }
+  if (id === 'pile-fut-semelle') {
+    const g = { 1: 'sem-inf-s', 2: 'sem-inf-t', 3: 'sem-sup-s', 4: 'sem-sup-t', 7: 'sem-epingle' }[n] || (n >= 8 && n <= 23 ? 'fut-vert' : n >= 24 && n <= 27 ? 'fut-cerce' : n >= 28 && n <= 31 ? 'fut-epingle' : null);
+    if (!g) return null;
+    const grouped = { 'fut-vert': '8 à 23', 'fut-cerce': '24 à 27', 'fut-epingle': '28 à 31' }[g];
+    return { el: id, grps: [g], note: grouped ? `La maquette regroupe les repères ${grouped}.` : n === 4 ? 'Les repères 4a et 4b sont représentés ensemble.' : '' };
+  }
+  if (id === 'pile-chevetre') {
+    if (n === 1) return { el: id, grps: ['chev-inf'] };
+    if (n >= 2 && n <= 5) return { el: id, grps: ['chev-sup'], note: 'La maquette regroupe les HA32 des repères 2 à 5.' };
+    if (r.d === 14 && n === 6) return { el: id, grps: ['chev-peau'] };
+    if (r.d === 14) return { el: id, grps: ['chev-cadre'], note: 'La maquette regroupe les cadres HA14.' };
+    return null;
+  }
+  if (id === 'predalles' || (id === 'hourdis' && n <= 12)) {
+    const m = ti === 0 ? 'm3' : 'm2', ty = n <= 3 ? 'pd1' : n <= 6 ? null : n <= 9 ? 'pd066' : 'pd043';
+    if (!ty) return null;
+    return { el: 'predalles', grps: [`${m}:${ty}:${['trans', 'long', 'boucle'][(n - 1) % 3]}`] };
+  }
+  if (id === 'hourdis') {
+    const m = ti === 0 ? 'm3' : 'm2';
+    if (r.d === 16) return { el: id, grps: [`${m}:trans`], note: 'La maquette regroupe les HA16 transversaux du module.' };
+    if (r.d === 14) return { el: id, grps: [`${m}:long`], note: 'La maquette regroupe les HA14 longitudinaux du module.' };
+    return null;
+  }
+  return { el: id, dia: r.d, note: `La maquette ne distingue pas ce repère : toutes les barres ${r.t}${r.d} de l'élément sont mises en évidence.` };
+}
+const predOf = (m) => (tg, d) => tg.el === m.el && (m.grps ? m.grps.includes(tg.grp) : d === m.dia);
+const C_HL = new THREE.Color(0xff8a00), C_DIM = new THREE.Color(0xc3ccd5);
+const HL_MAT = new THREE.MeshStandardMaterial({ color: 0xffa31a, emissive: 0x5a3000, roughness: 0.4 });
+const STEEL_DIM_MAT = new THREE.MeshStandardMaterial({ color: 0xb8c2cc, roughness: 0.6 });
+const SAVED_M = new Map(), HID = [];
+const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0), THICK_M = new THREE.Matrix4().makeScale(2.2, 1, 2.2);
+function restoreSteel() {
+  for (const [m, arr] of SAVED_M) { m.instanceMatrix.array.set(arr); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
+  SAVED_M.clear();
+  for (const m of HID) m.visible = true;
+  HID.length = 0;
+}
+// pred : barres mises en évidence ; keep : barres conservées (atténuées) autour ; le reste est masqué
+function paintSteel(pred, scope, keep) {
+  restoreSteel();
+  const box = new THREE.Box3(), v = new THREE.Vector3(), mtx = new THREE.Matrix4(), base = new THREE.Color();
+  let n = 0;
+  for (const m of steelPick) {
+    const sd = m.userData.steel;
+    if (m.isInstancedMesh) {
+      base.setHex(DIA_COL[sd.d]);
+      let any = false, all = true;
+      const hits = new Uint8Array(m.count);
+      for (let i = 0; i < m.count; i++) {
+        const tg = TAGS[sd.tags[i]];
+        if (!pred) { m.setColorAt(i, base); continue; }
+        const inScope = !scope || tg.sc === scope;
+        const hit = inScope && pred(tg, sd.d), kept = inScope && (hit || (keep && keep(tg, sd.d)));
+        hits[i] = kept ? (hit ? 2 : 1) : 0;
+        if (kept) any = true; else all = false;
+        m.setColorAt(i, hit ? C_HL : C_DIM);
+        if (hit) { n++; m.getMatrixAt(i, mtx); box.expandByPoint(v.setFromMatrixPosition(mtx)); }
+      }
+      m.instanceColor.needsUpdate = true;
+      if (!pred) continue;
+      if (!any) { if (m.visible) { m.visible = false; HID.push(m); } continue; }
+      const thick = m.geometry.type === 'CylinderGeometry';
+      if (!all || thick) {
+        SAVED_M.set(m, m.instanceMatrix.array.slice());
+        for (let i = 0; i < m.count; i++) {
+          if (!hits[i]) m.setMatrixAt(i, ZERO_M);
+          else if (hits[i] === 2 && thick) { m.getMatrixAt(i, mtx); mtx.multiply(THICK_M); m.setMatrixAt(i, mtx); }
+        }
+        m.instanceMatrix.needsUpdate = true;
+      }
+    } else if (sd.fam === 'cables') {
+      if (!pred) { m.material = sd.anchor ? ANCHOR_MAT : PRESTRESS_MAT; continue; }
+      const tg = { el: 'precontrainte', grp: `cable:${sd.n}`, sc: sd.sc };
+      const inScope = !scope || tg.sc === scope || (scope.length > 2 && scope.startsWith(tg.sc));
+      const hit = inScope && pred(tg, 0), kept = inScope && (hit || (keep && keep(tg, 0)));
+      if (!kept) { if (m.visible) { m.visible = false; HID.push(m); } continue; }
+      m.material = hit ? HL_MAT : STEEL_DIM_MAT;
+      if (hit) { n++; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
+    }
+  }
+  req();
+  return { n, nIn: n, box };
+}
+const DEFAULT_SC = { 'pieux-culees': 'C0', 'pieux-p1-p2': 'P2', 'pieux-p3-p4': 'P4', 'pile-fut-semelle': 'P2', 'pile-chevetre': 'P2', culee: 'C0', 'dalle-transition': 'C0', poutre: 'S0B4', precontrainte: 'S0', entretoises: 'S0', hourdis: 'S0', predalles: 'S0' };
+function scopeFor(el) {
+  const sc = DR.info?.sc;
+  if (sc && DR.info?.el === el) return sc;
+  if (sc && el === 'precontrainte' && /^S\dB\d$/.test(sc)) return sc.slice(0, 2);
+  return DEFAULT_SC[el];
+}
+const REP = { key: null, rows: [] };
+function clearRep() {
+  const had = REP.key !== null;
+  REP.key = null; REP.rows = [];
+  $('#repchip').hidden = true;
+  if (steelBuilt && had) paintSteel(null);
+  document.querySelectorAll('#dr-body tr.on').forEach((tr) => tr.classList.remove('on'));
+}
+function markRows() {
+  document.querySelectorAll('#dr-body tr[data-ri]').forEach((tr) => tr.classList.toggle('on', REP.rows.some(([t, r]) => +tr.dataset.ti === t && +tr.dataset.ri === r)));
+}
+function showChip(title, text) {
+  $('#rep-title').textContent = title;
+  $('#rep-note').textContent = text || '';
+  $('#rep-note').hidden = !text;
+  $('#repchip').hidden = false;
+}
+async function showRep3D(E, ti, ri, fly = true) {
+  const nm = E.nomenclatures[ti], r = nm.rows[ri];
+  const label = nm.kind === 'cables' ? `Câble ${r.n} · ${r.type}` : `Repère ${r.rep} · ${r.t}${r.d}${r.des ? ` · ${r.des}` : ''}`;
+  if (!steelBuilt) { setLoading('Génération du ferraillage et des câbles de précontrainte…'); await tick(); buildSteel(); setLoading(null); }
+  if (!C3.on && mode !== 'ferraillage') await setMode('ferraillage');
+  unhighlight();
+  const m = rowMatch(E, ti, r);
+  REP.key = `${E.id}:${ti}:${ri}`; REP.rows = [[ti, ri]];
+  markRows();
+  if (!m) { paintSteel(null); showChip(label, "Ce repère n'est pas représenté dans la maquette 3D : seuls les aciers principaux y sont modélisés."); return; }
+  const sc = scopeFor(m.el);
+  const res = paintSteel(predOf(m), sc, (tg) => tg.el === m.el || (m.el === 'poutre' && tg.el === 'precontrainte') || (m.el === 'precontrainte' && tg.el === 'poutre'));
+  if (!res.n) { paintSteel(null); showChip(label, "Ce repère n'est pas représenté dans la maquette 3D : seuls les aciers principaux y sont modélisés."); return; }
+  showChip(label, m.note || '');
+  if (fly && !res.box.isEmpty()) {
+    const sph = res.box.getBoundingSphere(new THREE.Sphere());
+    const dir = camera.position.clone().sub(controls.target); dir.y = 0;
+    if (dir.lengthSq() < 1e-6) dir.set(-0.5, 0, 1);
+    dir.normalize(); dir.y = 0.42; dir.normalize();
+    const dist = THREE.MathUtils.clamp(Math.max(sph.radius, 0.8) / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.05, 3, 260);
+    flyTo(sph.center.clone().addScaledVector(dir, dist), sph.center.clone());
+  }
+  peek(true);
+}
+function selectByTag(tg, d) {
+  const E = ELS[tg.el]; if (!E) return false;
+  const rows = [];
+  E.nomenclatures.forEach((nm, ti) => nm.rows.forEach((r, ri) => {
+    const m = rowMatch(E, ti, r);
+    if (m && predOf(m)(tg, d)) rows.push([ti, ri]);
+  }));
+  if (!rows.length) return false;
+  REP.key = 'pick'; REP.rows = rows;
+  const [ti, ri] = rows[0], nm = E.nomenclatures[ti], r = nm.rows[ri], m = rowMatch(E, ti, r);
+  paintSteel(m.grps ? (t) => t.el === tg.el && t.grp === tg.grp : predOf(m), tg.sc, (t) => t.el === tg.el);
+  markRows();
+  const reps = rows.map(([a, b]) => (E.nomenclatures[a].kind === 'cables' ? E.nomenclatures[a].rows[b].n : E.nomenclatures[a].rows[b].rep));
+  showChip(`Barre pointée · ${nm.kind === 'cables' ? 'câble' : rows.length > 1 ? 'repères' : 'repère'} ${[...new Set(reps)].join(', ')}`, m.note || '');
+  const tr = document.querySelector(`#dr-body tr[data-ti="${ti}"][data-ri="${ri}"]`);
+  if (tr) tr.scrollIntoView({ block: 'center' });
+  return true;
+}
+$('#c3-prev').addEventListener('click', () => { const L = COUPES3D[C3.el]; C3.i = (C3.i - 1 + L.length) % L.length; applyCoupe(); });
+$('#c3-next').addEventListener('click', () => { const L = COUPES3D[C3.el]; C3.i = (C3.i + 1) % L.length; applyCoupe(); });
+$('#c3-exit').addEventListener('click', () => exitCoupe());
+$('#c3-plan').addEventListener('click', () => { const E = ELS[C3.el], c = COUPES3D[C3.el][C3.i]; if (E && c.ref >= 0) openLightbox(gallery(E), c.ref); });
+$('#rep-clear').addEventListener('click', clearRep);
+
 let lastMid = 0;
 renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
 renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -1830,7 +2332,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 /* =====================================================================
    Interface
    ===================================================================== */
-document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', async () => { if (C3.on) await exitCoupe(); setMode(b.dataset.mode); }));
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
 document.querySelectorAll('[data-terrain]').forEach((b) => b.addEventListener('click', () => applyTerrain(b.dataset.terrain)));
 document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => setNav(b.dataset.nav)));
@@ -1839,10 +2341,10 @@ document.querySelectorAll('[data-std]').forEach((b) => b.addEventListener('click
 const layerMap = { 'l-fond': 'fond', 'l-appuis': 'appuis', 'l-tablier': 'tablier', 'l-equip': 'equip', 'l-rocks': 'rocks', 'l-water': 'water', 'l-flood': 'flood', 'l-annot': 'annot' };
 for (const [id, g] of Object.entries(layerMap)) $('#' + id).addEventListener('change', (e) => { G[g].visible = e.target.checked; changed(); });
 document.querySelectorAll('[data-fam]').forEach((c) => c.addEventListener('change', () => { steelGroups[c.dataset.fam].visible = c.checked; req(); }));
-$('#cut-x').addEventListener('change', (e) => { cutX.on = e.target.checked; applyCut(); });
-$('#cut-t').addEventListener('change', (e) => { cutT.on = e.target.checked; applyCut(); });
-$('#cut-s').addEventListener('input', (e) => { cutX.s = +e.target.value; cutX.on = true; applyCut(); });
-$('#cut-tv').addEventListener('input', (e) => { cutT.t = +e.target.value; cutT.on = true; applyCut(); });
+$('#cut-x').addEventListener('change', async (e) => { if (C3.on) await exitCoupe(); cutX.on = e.target.checked; applyCut(); });
+$('#cut-t').addEventListener('change', async (e) => { if (C3.on) await exitCoupe(); cutT.on = e.target.checked; applyCut(); });
+$('#cut-s').addEventListener('input', (e) => { if (C3.on) return; cutX.s = +e.target.value; cutX.on = true; applyCut(); });
+$('#cut-tv').addEventListener('input', (e) => { if (C3.on) return; cutT.t = +e.target.value; cutT.on = true; applyCut(); });
 $('#panel-toggle').addEventListener('click', () => { const o = $('#panel').classList.toggle('open'); $('#panel-toggle').setAttribute('aria-expanded', String(o)); });
 addEventListener('keydown', (e) => {
   if (!$('#lightbox').hidden) {
@@ -1850,7 +2352,7 @@ addEventListener('keydown', (e) => {
     else if (e.key === '+' || e.key === '=') zoomLx(1.25); else if (e.key === '-') zoomLx(0.8);
     return;
   }
-  if (e.key === 'Escape') { clearSelection(); $('#panel').classList.remove('open'); }
+  if (e.key === 'Escape') { if (C3.on) exitCoupe(); clearSelection(); $('#panel').classList.remove('open'); }
 });
 
 function applyTheme() {
@@ -1863,7 +2365,7 @@ function applyTheme() {
   DIM_MAT.color.set(cs.getPropertyValue('--accent').trim() || '#0a74a1');
   hemi.intensity = isDark ? 0.8 : 1.15;
   sun.intensity = isDark ? 1.8 : 2.5;
-  if (mode === 'ferraillage') setMode('ferraillage');
+  if (mode === 'ferraillage' && !C3.on) setMode('ferraillage');
   req();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -1877,7 +2379,7 @@ function resize() {
   camera.updateProjectionMatrix();
   req();
 }
-new ResizeObserver(resize).observe(host);
+new ResizeObserver(() => { resize(); updateViewOffset(); }).observe(host);
 controls.addEventListener('change', req);
 let interacting = false, restoreTimer = 0, lastFrame = 0, frameEma = 16;
 function setDpr(r) { if (Math.abs(renderer.getPixelRatio() - r) > 1e-3) { renderer.setPixelRatio(r); resize(); } }

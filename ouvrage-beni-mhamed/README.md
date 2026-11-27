@@ -20,7 +20,9 @@ d'exécution (plans PE-03 à PE-17, notes de calcul).
   - *Fiche* : caractéristiques de l'élément.
   - *Détails* : vues extraites des plans et planches complètes, avec visionneuse zoomable.
   - *Nomenclature* : repères avec croquis de façonnage, nombres, longueurs, masses et récapitulatif par diamètre.
-- **Clic sur une barre** en mode Ferraillage : nomenclature de l'élément filtrée sur le diamètre de la barre.
+- **Coupes en 3D** (onglet *Détails*) : 74 coupes du plan reproduites dans la maquette, qui est coupée au droit de chacune, avec la vue du plan correspondante à côté.
+- **Nomenclature en 3D** : le bouton « 3D » d'un repère met ses barres en évidence dans la maquette, dans la cage d'un élément.
+- **Clic sur une barre** en mode Ferraillage : la ligne de son repère est marquée dans la nomenclature.
 - **Liste « Dossier des éléments »** dans le panneau : ouvre la fiche et met l'élément en évidence dans la maquette.
 - **Navigation souris façon AutoCAD** :
   - molette : zoom au curseur ;
