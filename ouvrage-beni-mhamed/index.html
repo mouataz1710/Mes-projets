@@ -238,6 +238,24 @@ table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-varia
 .r3d { margin-left: 6px; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 4px; font: 700 10px/1 var(--font-display); letter-spacing: .04em; padding: 3px 4px; cursor: pointer; vertical-align: 2px; }
 .r3d:hover { background: var(--accent); color: var(--accent-ink); }
 .nt tr.on td { background: color-mix(in srgb, #ffa31a 20%, var(--panel)); }
+.vsum { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-size: 13px; line-height: 1.45; }
+.vsum p { margin: 0 0 6px; } .vsum p:last-child { margin-bottom: 0; }
+.vsum.good { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--panel)); }
+.nt td.vf { white-space: nowrap; }
+.okv { color: var(--ok); font-weight: 700; } .kov { color: var(--tag); font-weight: 700; }
+.nt td.vf small.int { color: var(--tag); }
+.cotes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cotes span { font: 500 12px/1 var(--font-mono); padding: 5px 7px; border-radius: 5px; border: 1px solid color-mix(in srgb, #c9372c 45%, var(--line)); color: var(--ink); background: var(--panel); }
+.lb.dim.sel { color: #c9372c; font-weight: 600; background: color-mix(in srgb, var(--panel) 88%, transparent); }
+.lx-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.lx.split .lx-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fv { position: relative; background: #fff; border-left: 1px solid #3a4c5c; min-height: 0; overflow: hidden; }
+.fv-canvas { position: absolute; inset: 0 0 58px 0; }
+.fv-canvas canvas { display: block; width: 100%; height: 100%; }
+.fv-info { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 9px 14px; min-height: 58px; font: 500 12.5px/1.4 var(--font-body); color: #13263a; background: #eef3f6; border-top: 1px solid #c9d4dc; }
+.fvl { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font: 600 12px/1 var(--font-mono); color: #0a74a1; background: rgba(255, 255, 255, .9); padding: 2px 4px; border-radius: 3px; pointer-events: none; white-space: nowrap; }
+.fvl.ang { color: #c9372c; font-size: 11px; }
+@media (max-width: 860px) { .lx.split .lx-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1.2fr); } .fv { border-left: 0; border-top: 1px solid #3a4c5c; } }
 .dossier { display: grid; gap: 4px; }
 .dossier h3 { margin: 8px 0 2px; font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .el-item { display: grid; gap: 3px; text-align: left; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; font: 500 13.5px/1.25 var(--font-body); }
@@ -391,6 +409,7 @@ table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-varia
         <label class="chk"><input type="checkbox" data-fam="cables" checked><span>Précontrainte</span><small>5 × 7T15S + 3 × 9T15S par poutre</small></label>
         <label class="chk"><input type="checkbox" data-fam="hourdis" checked><span>Hourdis</span><small>HA16 e = 0,10, HA14 e = 0,15, 2 nappes</small></label>
         <label class="chk"><input type="checkbox" data-fam="predalles" checked><span>Prédalles</span><small>HA10 e = 0,10 et 0,15, connecteurs en boucle e = 0,20</small></label>
+        <label class="chk"><input type="checkbox" data-fam="corniches" checked><span>Corniches</span><small>U HA10 e = 0,08, cadres, spirales DX8, épingles HA8</small></label>
         <label class="chk"><input type="checkbox" data-fam="entretoises" checked><span>Entretoises</span><small>filants HA25, cadres HA10</small></label>
       </section>
 
@@ -529,7 +548,10 @@ table.nt { width: 100%; border-collapse: collapse; font-size: 12.5px; font-varia
       <button type="button" id="lx-close" aria-label="Fermer la visionneuse">×</button>
     </div>
   </div>
-  <div class="lx-stage" id="lx-stage"><div id="lx-view" role="img"></div></div>
+  <div class="lx-body">
+    <div class="lx-stage" id="lx-stage"><div id="lx-view" role="img"></div></div>
+    <div class="fv" id="lx-3d" hidden><div class="fv-canvas" id="fv-canvas"></div><p class="fv-info" id="fv-info"></p></div>
+  </div>
 </div>
 <script src="elements/data.js"></script>
 <script type="importmap">
@@ -636,7 +658,7 @@ scene.add(hemi, sun, sun.target);
 const G = {};
 for (const k of ['terrain', 'water', 'flood', 'rocks', 'fond', 'appuis', 'tablier', 'equip', 'annot', 'steel']) { G[k] = new THREE.Group(); scene.add(G[k]); }
 G.steel.visible = false;
-const FAM_KEYS = ['pieux', 'semelles', 'futs', 'chevetres', 'culees', 'poutres', 'cables', 'hourdis', 'predalles', 'entretoises'];
+const FAM_KEYS = ['pieux', 'semelles', 'futs', 'chevetres', 'culees', 'poutres', 'cables', 'hourdis', 'predalles', 'entretoises', 'corniches'];
 const steelGroups = {};
 for (const k of FAM_KEYS) { steelGroups[k] = new THREE.Group(); G.steel.add(steelGroups[k]); }
 
@@ -683,7 +705,7 @@ const M = {
 const EDGE_MAT = new THREE.LineBasicMaterial({ color: 0x1b3550, transparent: true, opacity: 0.85 });
 const DIM_MAT = new THREE.LineBasicMaterial({ color: 0x0a74a1 });
 const HILITE = new THREE.MeshStandardMaterial({ color: 0xf0a020, emissive: 0x6a3a00, roughness: 0.6, side: THREE.DoubleSide });
-const DIA_COL = { 10: 0x3f9d4b, 12: 0x1f9a8a, 14: 0x2a78b8, 16: 0x5b5cc6, 20: 0xd08a1c, 25: 0xd4542a, 32: 0xb1213c, 60: 0x9aa4ae, 114: 0x9aa4ae };
+const DIA_COL = { 8: 0x7a9a3a, 10: 0x3f9d4b, 12: 0x1f9a8a, 14: 0x2a78b8, 16: 0x5b5cc6, 20: 0xd08a1c, 25: 0xd4542a, 32: 0xb1213c, 60: 0x9aa4ae, 114: 0x9aa4ae };
 const steelMats = {};
 const steelMat = (d) => (steelMats[d] ||= new THREE.MeshStandardMaterial({ color: DIA_COL[d], roughness: 0.5, metalness: 0.3 }));
 const PRESTRESS_MAT = new THREE.MeshStandardMaterial({ color: 0xc62aad, roughness: 0.45, metalness: 0.2 });
@@ -852,6 +874,7 @@ const FAMS = {
   hourdis: { label: 'Hourdis', note: 'HA16 e = 0,10 transversal, HA14 e = 0,15 longitudinal, 2 nappes', plans: 'PE-16' },
   predalles: { label: 'Prédalles', note: 'HA10 e = 0,10 transversales, HA10 e = 0,15 longitudinales, connecteurs en boucle HA10 e = 0,20 (40 par prédalle courante)', plans: 'PE-16' },
   entretoises: { label: 'Entretoises', note: 'filants HA25, cadres HA10', plans: 'PE-15' },
+  corniches: { label: 'Corniches', note: 'U HA10 e = 0,08, cadres HA10, spirales DX8, épingles HA8', plans: 'PE-07' },
 };
 
 /* =====================================================================
@@ -1192,17 +1215,18 @@ function buildEquip() {
 }
 
 /* =====================================================================
-   Ferraillage et précontrainte (construits à la demande)
-   Chaque barre porte une étiquette { el, grp, sc } : élément du dossier,
-   groupe de repères de la nomenclature, et instance (pile, culée, travée…).
+   Ferraillage du dossier (construit à la demande)
+   Chaque repère est façonné à partir des cotes de son croquis (FAC) et posé
+   avec le nombre de barres de la nomenclature. Étiquette d'une barre :
+   { el : élément du dossier, grp : 'r:<table>:<repère>', sc : instance }.
    ===================================================================== */
 const STEEL = {};
 const TAGS = [], TAGI = {};
 let CUR = 0;
-const setTag = (el, grp, sc) => { const k = `${el}|${grp}|${sc}`; CUR = TAGI[k] ?? (TAGI[k] = TAGS.push({ el, grp, sc }) - 1); };
+const setTag = (el, grp, sc) => { const k = `${el}|${grp}|${sc}`; CUR = TAGI[k] ?? (TAGI[k] = TAGS.push({ el, grp, sc, n: 0, L: 0 }) - 1); };
 setTag('', '', '');
-const HOOPS = { pieux: [], futO: [], futI: [], loops: [] };
-const hoop = (list, p) => list.push({ p, tag: CUR });
+const HOOPS = { pieux: [], pieuxDX: [], loops: [] };
+const hoop = (list, p, rot) => { list.push({ p, rot, tag: CUR }); TAGS[CUR].n++; };
 const LOD = [];
 const bar = (fam, d, a, b) => {
   const k = Math.floor((a.x + b.x) / 80);
@@ -1212,211 +1236,625 @@ const bar = (fam, d, a, b) => {
 const poly = (fam, d, pts, closed) => { for (let i = 0; i < pts.length - 1; i++) bar(fam, d, pts[i], pts[i + 1]); if (closed) bar(fam, d, pts[pts.length - 1], pts[0]); };
 const spanAt = (s) => { for (let k = 0; k < SPANS.length; k++) if (s <= SPANS[k][1] + 0.62) return k; return SPANS.length - 1; };
 
-function pieuCage(s, t, ztop, zbot, el, sc) {
-  const r = 0.4975;
-  setTag(el, 'vert', sc);
-  for (let k = 0; k < 16; k++) { const a = (k + 0.5) / 16 * Math.PI * 2, c = Math.cos(a) * r, d = Math.sin(a) * r; bar('pieux', 25, W(s + c, zbot + 0.1, t + d), W(s + c, ztop + 1.0, t + d)); }
-  let z = ztop + 0.92;
-  while (z > zbot + 0.12) {
-    const dz = ztop - z;
-    setTag(el, dz < 0 ? 'cerce-1' : dz < 3 ? 'cerce-2' : 'cerce-3', sc);
-    hoop(HOOPS.pieux, W(s, z, t));
-    z -= dz < 0 ? 0.2 : dz < 3 ? 0.1 : 0.15;
-  }
-  setTag(el, 'tube', sc);
-  for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + 0.4; bar('pieux', 60, W(s + 0.4 * Math.cos(a), zbot + 0.05, t + 0.4 * Math.sin(a)), W(s + 0.4 * Math.cos(a), ztop + 0.6, t + 0.4 * Math.sin(a))); }
-  bar('pieux', 114, W(s, zbot + 0.5, t), W(s, ztop + 0.6, t));
+/* ---------- Façonnages : formes 2D (u le long de la barre, v perpendiculaire) ---------- */
+const D2R = Math.PI / 180;
+const F = {
+  L: (l) => [[0, 0], [l, 0]],
+  // polyligne en tortue : [l1, dev1, l2, dev2, l3 …], dev en degrés (+ = vers +v)
+  T: (...a) => { const p = [[0, 0]]; let ang = 0, x = 0, y = 0; for (let i = 0; i < a.length; i += 2) { x += a[i] * Math.cos(ang); y += a[i] * Math.sin(ang); p.push([x, y]); if (i + 1 < a.length) ang += a[i + 1] * D2R; } return p; },
+  // barre droite avec crochets/retours aux deux extrémités (angle de retour en degrés, 135 = crochet)
+  H2: (l, h1, h2 = h1, a1 = 135, a2 = a1) => [[h1 * Math.cos((180 - a1) * D2R), h1 * Math.sin((180 - a1) * D2R)], [0, 0], [l, 0], [l - h2 * Math.cos((180 - a2) * D2R), h2 * Math.sin((180 - a2) * D2R)]],
+  H1: (l, h, a = 135) => [[h * Math.cos((180 - a) * D2R), h * Math.sin((180 - a) * D2R)], [0, 0], [l, 0]],
+  U: (l, h1, h2 = h1) => [[0, h1], [0, 0], [l, 0], [l, h2]],
+  Lb: (l, h) => [[0, h], [0, 0], [l, 0]],
+  // cadre fermé w × h avec deux crochets 135° de 10 Ø (≈ 0,10 m)
+  R: (w, h, c = 0.1) => [[c * 0.707, h - c * 0.707], [0, h], [0, 0], [w, 0], [w, h], [0, h], [c * 0.707, h - c * 0.707 - 0.001]],
+  Q: (b, h1, h2, c = 0.1) => [[c * 0.707, h1 - c * 0.707], [0, h1], [0, 0], [b, 0], [b, h2], [0, h1], [c * 0.707, h1 - c * 0.707 - 0.001]],
+  // cerce de rayon r avec recouvrement
+  C: (r, lap = 0, hk = 0) => { const p = [], n = 28, a1 = 2 * Math.PI + lap / r; for (let i = 0; i <= n; i++) { const a = a1 * i / n; p.push([r * Math.cos(a), r * Math.sin(a)]); }
+    if (hk) { const h = (a, s) => [r * Math.cos(a) - s * hk * 0.707 * Math.sin(a) * 0 - hk * 0.707 * Math.cos(a), r * Math.sin(a) - hk * 0.707 * Math.sin(a) + s * hk * 0.707 * Math.cos(a)]; p.unshift(h(0, 1)); p.push(h(a1, -1)); } return p; },
+  // demi-cerce : jambe l1, demi-cercle de rayon R, jambe l2
+  HH: (R, l1, l2) => { const p = [[R, -l1], [R, 0]]; for (let i = 1; i <= 12; i++) { const a = Math.PI * i / 12; p.push([R * Math.cos(a), R * Math.sin(a)]); } p.push([-R, -l2]); return p; },
+  // épingle : âme l, retours à 180° de longueur a
+  J: (l1, l2, r = 0.04) => { const p = [[l2, 2 * r], [0, 2 * r]]; for (let i = 1; i < 6; i++) { const t = Math.PI / 2 + Math.PI * i / 6; p.push([r * Math.cos(t), r + r * Math.sin(t)]); } p.push([0, 0], [l1, 0]); return p; },
+  E: (l, a = 0.08, r = 0.015) => { const p = [[a, 2 * r]]; for (let i = 0; i <= 6; i++) { const t = Math.PI / 2 + Math.PI * i / 6; p.push([r * Math.cos(t), r + r * Math.sin(t)]); } for (let i = 0; i <= 6; i++) { const t = -Math.PI / 2 + Math.PI * i / 6; p.push([l + r * Math.cos(t), r + r * Math.sin(t)]); } p.push([l - a, 2 * r]); return p; },
+  // frette en serpentin : n boucles de hauteur h sur une largeur w
+  S: (w, h, n = 3, lead = 0.2) => { const p = [[-lead, 0]]; const st = w / n; for (let i = 0; i < n; i++) { const x = i * st; p.push([x, 0], [x, h], [x + st * 0.5, h], [x + st * 0.5, 0]); } p.push([w, 0]); return p; },
+  // boucle de connecteur de prédalle
+  K: (h = 0.15, w = 0.05) => [[0, 0], [0, h], [w / 2, h + w / 2], [w, h], [w, 0]],
+  P: (...pts) => pts,
+};
+const shapeLen = (p) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
+// pose d'une barre : O origine (s, z, t), U et V vecteurs unitaires du plan de la barre
+function put(fam, d, shape, O, U, V) {
+  const pts = shape.map(([u, v]) => W(O[0] + u * U[0] + v * V[0], O[1] + u * U[1] + v * V[1], O[2] + u * U[2] + v * V[2]));
+  poly(fam, d, pts);
+  TAGS[CUR].n++; TAGS[CUR].L += shapeLen(shape);
 }
-function pileCages(P) {
-  const s = P.s, sc = P.id, elP = P.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4';
-  for (const ds of [-1.8, 1.8]) for (const dt of [-3.6, 0, 3.6]) pieuCage(s + ds, dt, P.z3, P.zp, elP, sc);
-  // Semelle (PE-09) : rep. 2 et 4 dans le sens 9,60 m, rep. 1 et 3 dans le sens 6,00 m
-  const E = 'pile-fut-semelle';
-  const zb = P.z3 + 0.066, zb2 = P.z3 + 0.098, zt = P.z2 - 0.06, zt2 = P.z2 - 0.09;
-  for (let x = -2.92; x <= 2.921; x += 0.16) {
-    setTag(E, 'sem-inf-t', sc);
-    poly('semelles', 32, [W(s + x, zt - 0.05, -4.72), W(s + x, zb, -4.72), W(s + x, zb, 4.72), W(s + x, zt - 0.05, 4.72)]);
-    setTag(E, 'sem-sup-t', sc);
-    bar('semelles', 25, W(s + x, zt, -4.72), W(s + x, zt, 4.72));
+const AX = { s: [1, 0, 0], z: [0, 1, 0], t: [0, 0, 1], ms: [-1, 0, 0], mz: [0, -1, 0], mt: [0, 0, -1] };
+const rot2 = (a) => [Math.cos(a), Math.sin(a)];
+// répartit n positions régulièrement entre a et b (bornes incluses si n > 1)
+const spread = (a, b, n) => (n <= 1 ? [(a + b) / 2] : Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1)));
+const steps = (a, e, n) => Array.from({ length: n }, (_, i) => a + e * i);
+
+/* ---------- Catalogue des façonnages (cotes des croquis du dossier, en m) ---------- */
+const PIEU_CENTREUR = () => F.T(0.08, -51, 0.12, 51, 0.11, 51, 0.12, -51, 0.08);
+const FAC = {
+  'pieux-culees': [{
+    1: () => F.C(0.51, 0.8, 0.355), 2: () => F.C(0.51, 0.8, 0.355), 3: () => F.C(0.51, 0.8, 0.355),
+    4: () => F.L(12.0), '4A': () => F.L(5.8), 5: () => F.L(10.37), '5A': () => F.L(7.43),
+    6: () => F.C(0.45, 1.25), 7: PIEU_CENTREUR,
+  }],
+  'pieux-p3-p4': [{ 1: () => F.C(0.51, 0.8, 0.355), 2: () => F.C(0.51, 0.8, 0.355), 3: () => F.C(0.51, 0.8, 0.355), 4: () => F.L(11.18), 5: () => F.C(0.45, 1.25), 6: PIEU_CENTREUR }],
+  'pieux-p1-p2': [{ 1: () => F.C(0.51, 0.8, 0.355), 2: () => F.C(0.51, 0.8, 0.355), 3: () => F.C(0.51, 0.8, 0.355), 4: () => F.L(9.18), 5: () => F.C(0.45, 1.25), 6: PIEU_CENTREUR }],
+  'pile-fut-semelle': [{
+    1: () => F.H2(5.9, 0.51), 2: () => F.H2(9.5, 0.51), 3: () => F.U(5.9, 1.59), '4a': () => F.Lb(9.5, 1.51), '4b': () => F.Lb(1.2, 1.51),
+    5: () => F.U(5.9, 0.24), 6: () => F.U(9.47, 0.24), 7: () => F.R(1.6, 0.22),
+    8: () => F.Lb(2.56, 0.49), 9: () => F.L(7.47), 10: () => F.Lb(3.56, 0.49), 11: () => F.L(6.47), 12: () => F.Lb(3.56, 0.49), 13: () => F.L(6.47),
+    14: () => F.Lb(2.56, 0.49), 15: () => F.L(7.47), 16: () => F.Lb(2.59, 0.49), 17: () => F.L(7.47), 18: () => F.Lb(3.59, 0.49), 19: () => F.L(6.47),
+    20: () => F.Lb(3.59, 0.49), 21: () => F.L(6.47), 22: () => F.Lb(2.59, 0.49), 23: () => F.L(7.47),
+    24: () => F.HH(1.13, 0.6, 1.15), 25: () => F.HH(0.8, 0.6, 1.15), 26: () => F.HH(1.13, 0.6, 1.15), 27: () => F.HH(0.8, 0.6, 1.15),
+    28: () => F.R(0.34, 0.17), 29: () => F.R(0.34, 0.17), 30: () => F.Q(0.34, 0.19, 0.24), 31: () => F.Q(0.34, 0.19, 0.24),
+  }],
+  'pile-chevetre': [{
+    1: () => F.T(2.47, 16, 5.32, 74, 0.92), 2: () => F.P(...F.H1(6.97, 0.51, 135).slice(0, 2), [6.97, 0], [6.97 + 4.5 * Math.cos(3 * D2R), 4.5 * Math.sin(3 * D2R)]),
+    3: () => F.H1(4.08, 0.51), 4: () => F.T(4.5, 3, 6.97), 5: () => F.L(4.08), '6a': () => F.L(12.0), '6b': () => F.L(2.64),
+    7: () => F.U(2.56, 0.7), 8: () => F.L(8.01), 9: () => F.R(2.59, 2.6), 10: () => F.R(0.17, 2.6), 11: () => F.R(0.17, 1.77), 12: () => F.R(2.59, 1.77),
+    '13a': () => F.L(12.0), '13b': () => F.L(2.34), 14: () => F.L(7.79), 15: () => F.E(2.58, 0.08), 16: () => F.H1(2.39, 0.4),
+    17: () => F.H2(1.34, 0.23), 18: () => F.R(1.34, 2.59), 19: () => F.R(1.34, 0.18), 20: () => F.H1(1.31, 0.16),
+    21: () => F.U(0.49, 0.5), 22: () => F.U(0.39, 0.5), 23: () => F.S(0.36, 0.49), 24: () => F.S(0.43, 0.39), 25: () => F.S(0.34, 0.34),
+  }],
+  culee: [{
+    '1a': () => F.H1(11.58, 0.4), '1b': () => F.H1(3.62, 0.4), 2: () => F.P([0, 1.35], [0, 0], [6.97, 0], [6.97 + 3.76 * Math.cos(3 * D2R), -3.76 * Math.sin(3 * D2R)]), '2A': () => F.Lb(4.44, 1.34),
+    3: () => F.R(2.04, 1.44), 4: () => F.R(0.92, 0.8), 5: () => F.E(2.03, 0.08), '6a': () => F.L(12.0), '6b': () => F.L(2.64), '7a': () => F.L(12.0), '7b': () => F.L(2.44),
+    8: () => F.U(2.01, 0.7), 9: () => F.H1(1.84, 0.4), 10: () => F.H2(1.34, 0.23), 11: () => F.R(1.74, 1.34), 12: () => F.R(1.34, 0.17), 13: () => F.H1(1.11, 0.16),
+    14: () => F.U(0.49, 0.5), 15: () => F.U(0.39, 0.5), 16: () => F.S(0.36, 0.49), 17: () => F.S(0.43, 0.39), 18: () => F.S(0.34, 0.34),
+    '19a': () => F.L(12.0), '19b': () => F.L(2.64), 20: () => F.T(0.15, 45, 0.74, 45, 0.26, 90, 0.54, 135, 0.08),
+    '21a': () => F.L(12.0), '21b': () => F.L(2.64), '22a': () => F.L(12.0), '22b': () => F.L(2.64), '23a': () => F.L(12.0), '23b': () => F.L(2.64),
+    24: () => F.T(6.97, 3, 5.03), '24A': () => F.L(2.67), 25: () => F.P([0, 0], [3.51, 0], [3.51, 0.67], [3.21, 0.67]), 26: () => F.J(3.51, 0.16),
+    27: () => F.T(0.66, -135, 0.33, -45, 0.93, -45, 0.38), 28: () => F.P([0, 0.43], [0, 0], [4.51, 0], [4.51, 3.15]), 29: () => F.T(0.6, -39, 5.5, -51, 0.41),
+    30: () => F.Lb(1.94, 0.22), 31: () => F.Lb(1.54, 0.21), 32: () => F.P([0, 1.26], [0, 0], [3.01, 0], [3.01, 0.22]), 33: () => F.U(3.01, 0.22, 0.86),
+    34: () => F.U(4.18, 0.22, 1.26), '34A': () => F.U(4.21, 1.26, 0.22), 35: () => F.U(4.18, 0.21, 0.86), '35A': () => F.U(4.21, 0.22, 0.86),
+    36: () => F.R(2.18, 0.24), 37: () => F.L(4.21), 38: () => F.P([0, 0], [0.26, 0], [0.4, 0.14], [0.13, 0.4], [-0.13, 0.13], [0, 0]), 39: () => F.E(0.47, 0.25, 0.03), 40: () => F.L(0.4),
+  }],
+  'dalle-transition': [{
+    1: () => F.H2(2.94, 0.23), '2a': () => F.H1(11.81, 0.18), '2b': () => F.H1(1.73, 0.18), 3: () => F.L(2.94), '4a': () => F.L(12.0), '4b': () => F.L(1.44),
+    '5a': () => F.H1(11.66, 0.32), '5b': () => F.H1(2.28, 0.32), '6a': () => F.L(12.0), '6b': () => F.L(1.54), 7: () => F.R(0.5, 0.19), 8: () => F.L(2.94),
+    9: () => F.R(0.41, 0.24), 10: () => F.L(0.29),
+  }],
+  entretoises: [{
+    1: () => F.T(1.25, -3, 1.6, -3, 1.25), 2: () => F.H1(2.82, 0.4), 3: () => F.P(...F.H1(6.97, 0.38, 135).slice(0, 2), [6.97, 0], [6.97 + 4.63 * Math.cos(3 * D2R), 4.63 * Math.sin(3 * D2R)]), 4: () => F.H1(3.34, 0.4),
+    5: () => F.T(1.0, -3, 1.6, -3, 1.0), 6: () => F.L(2.57), 7: () => F.U(0.32, 0.5), 8: () => F.R(0.34, 1.97), 9: () => F.R(1.97, 0.15),
+    10: () => F.R(0.34, 1.72), 11: () => F.R(1.72, 0.15), 12: () => F.E(0.34, 0.08), 13: () => F.E(0.34, 0.08), 14: () => F.R(1.92, 1.54), 15: () => F.R(1.92, 1.54), 16: () => F.S(0.3, 0.3),
+  }, {
+    17: () => F.T(1.47, -3, 1.6, -3, 1.47), '17A': () => F.T(1.25, -3, 1.6, -3, 1.25), 18: () => F.H1(3.04, 0.51), '18A': () => F.H1(2.82, 0.4), '18A bis': () => F.H1(2.82, 0.4),
+    19: () => F.P(...F.H1(1.57, 0.38, 135).slice(0, 2), [1.57, 0], [1.57 + 1.25 * Math.cos(3 * D2R), 1.25 * Math.sin(3 * D2R)]), 20: () => F.T(1.25, -2, 1.6, -3, 1.25),
+    21: () => F.T(1.0, -3, 1.6, -3, 1.0), 22: () => F.L(2.57), 23: () => F.U(0.32, 0.5), 24: () => F.R(0.34, 1.84), 25: () => F.R(1.84, 0.15),
+    26: () => F.R(0.34, 1.5), 27: () => F.R(1.5, 0.15), 28: () => F.E(0.34, 0.08), 29: () => F.E(0.34, 0.08), 30: () => F.R(1.74, 1.54), 31: () => F.S(0.3, 0.3),
+  }],
+  'corniches-garde-corps': [{
+    1: () => F.U(1.15, 0.21), 2: () => F.P([0, 0], [0.51, 0], [0.51, -0.41], [0.51 + 0.19, -0.41], [0.51 + 0.19 + 0.03, 0.36 - 0.41], [0.51 + 0.11, 0.08], [0.47 * Math.cos(-0.17) * 0, 0.08]),
+    3: () => F.U(0.8, 0.21), 4: () => F.P([0, 0], [0.51, 0], [0.51, -0.41], [0.7, -0.41], [0.73, -0.05], [0.62, 0.08], [0, 0.08]), 5: () => F.U(1.26, 0.21),
+    6: () => F.P([0, 0], [0.51, 0], [0.51, -0.41], [0.7, -0.41], [0.73, -0.05], [0.62, 0.08], [0, 0.08]), 7: () => F.U(0.32, 0.21),
+    8: () => F.P([0, 0], [0.51, 0], [0.51, -0.41], [0.7, -0.41], [0.73, -0.05], [0.62, 0.08], [0, 0.08]),
+    9: () => { const p = []; for (let i = 0; i <= 84; i++) { const a = i / 12 * Math.PI * 2; p.push([0.08 * a / (2 * Math.PI) + 0.065 * Math.cos(a), 0.1 + 0.065 * Math.sin(a)]); } return p; },
+    10: () => F.E(0.29, 0.04, 0.01),
+  }],
+};
+// Hourdis : module de 3 travées (table 0) et de 2 travées (table 1) ; repères 1 à 12 = prédalles
+const HOURDIS_PRED = { 1: () => F.L(1.54), 2: () => F.L(0.94), 3: () => F.K(0.28, 0.05), 4: () => F.L(1.54), 5: () => F.L(0.85), 6: () => F.K(0.28, 0.05),
+  7: () => F.L(1.54), 8: () => F.L(0.6), 9: () => F.K(0.28, 0.05), 10: () => F.L(1.54), 11: () => F.L(0.37), 12: () => F.K(0.28, 0.05) };
+const HD_TRANS = () => F.T(1.15, 2, 1.5, -2, 1.5, -3, 1.55, 3, 1.52);
+const HD_CHAP = () => F.T(1.57, 3, 1.89, -2, 1.73, 2, 0.98, -3, 1.1);
+const HD_CHAP2 = () => F.T(1.1, -2, 1.6, 2, 1.5, 3, 1.5, -3, 1.57);
+const HD_U = (h) => () => F.P([0, 0], [0.6, -0.01], [0.6, h], [0, h]);
+FAC.hourdis = [
+  { ...HOURDIS_PRED, 13: HD_TRANS, '13A': HD_TRANS, 14: HD_TRANS, '14A': HD_TRANS, '15a': () => F.L(12.0), '15b': () => F.L(3.47), '16a': () => F.L(12.0), '16b': () => F.L(2.7),
+    17: () => F.L(6.95), 18: () => F.L(2.95), 19: HD_CHAP2, '19A': HD_CHAP2, 20: () => F.T(6.97, 3, 5.0), '20A': () => F.T(6.97, 3, 5.0), 21: () => F.L(2.77), '21A': () => F.L(2.77),
+    '22a': () => F.L(12.0), '22b': () => F.L(3.44), '23a': () => F.L(12.0), '23b': () => F.L(2.7), 24: () => F.L(2.54), 25: () => F.T(6.97, 3, 5.0), '25A': () => F.L(2.77),
+    26: () => F.L(6.95), 27: () => F.L(2.95), 28: HD_U(0.12), '28A': HD_U(0.12), 29: HD_U(0.1), 30: () => F.J(0.6, 0.39), '31a': () => F.L(12.0), '31b': () => F.L(10.69) },
+  { ...HOURDIS_PRED, 13: HD_TRANS, '13A': HD_TRANS, '14a': () => F.L(12.0), '14b': () => F.L(3.57), 15: () => F.L(6.95), 16: () => F.L(2.95), 17: HD_CHAP, '17A': HD_CHAP2,
+    18: () => F.T(6.97, 3, 5.0), '18A': () => F.L(2.77), '19a': () => F.L(12.0), '19b': () => F.L(3.41), 20: () => F.L(2.54), 21: () => F.T(6.97, 3, 5.0), '21A': () => F.L(2.77),
+    22: () => F.L(6.95), 23: () => F.L(2.95), 24: HD_U(0.12), 25: HD_U(0.1), 26: () => F.J(0.6, 0.39), '27a': () => F.L(12.0), '27b': () => F.L(7.09) },
+];
+FAC.predalles = [HOURDIS_PRED, HOURDIS_PRED];
+// Poutre : formes définies par les cotes du tableau PE-14 (2/2)
+const P_TALON = (a, b) => () => { const c = Math.sin(34 * D2R), k = Math.cos(34 * D2R); return [[-0.37 + b * c, 0.16 + b * k + a], [-0.37 + b * c, 0.16 + b * k], [-0.37, 0.16], [-0.37, 0], [0.37, 0], [0.37, 0.16], [0.37 - b * c, 0.16 + b * k], [0.37 - b * c, 0.16 + b * k + a]]; };
+const P_ETRIER = (h, r) => () => [[0.19, r], [0.19, 0], [0, 0], [0, h], [0.19, h], [0.19, h - r]];
+const P_EPINGLE = (a, b, c) => () => [[0, 0], [a, 0], [a + b * 0.707, -b * 0.707], [a + b * 0.707, -b * 0.707 - c]];
+const P_DEBORD = (w) => () => [[0.09, 0.14], [0, 0.23], [0, 0], [w, 0], [w, 0.27], [0.01, 0.27], [0.08, 0.2]];
+const P_TABLE = () => [[0, 0.05], [0.65, 0.05], [0.65, 0], [2.12, 0], [2.12, 0.05], [2.77, 0.05]];
+const P_TABLE_B = () => [[0, -0.05], [0, 0], [0.99, 0], [1.34, 0.35], [1.69, 0], [2.67, 0], [2.67, -0.05]];
+FAC.poutre = [{
+  1: P_TALON(0.41, 0.82), 2: P_TALON(0.41, 0.82), 3: P_TALON(0.42, 0.81), 4: P_TALON(0.41, 0.83), 5: P_TALON(0.38, 0.85), 6: P_TALON(0.35, 0.88), 7: P_TALON(0.35, 0.9), 8: P_TALON(0.31, 0.95),
+  9: P_ETRIER(2.14, 0.18), 10: P_ETRIER(2.14, 0.18), 11: P_ETRIER(1.83, 0.26), 12: P_ETRIER(2.14, 0.18), 13: P_ETRIER(1.83, 0.26), 14: P_ETRIER(2.14, 0.18), 15: P_ETRIER(1.83, 0.26), 16: P_ETRIER(2.14, 0.26), '16A': P_ETRIER(1.94, 0.26),
+  17: P_EPINGLE(0.21, 0.62, 0.39), 18: P_EPINGLE(0.21, 0.62, 0.39), 19: P_EPINGLE(0.21, 0.62, 0.39), 20: P_EPINGLE(0.23, 0.62, 0.39), 21: P_EPINGLE(0.22, 0.64, 0.39), 22: P_EPINGLE(0.21, 0.66, 0.39), 23: P_EPINGLE(0.3, 0.68, 0.39), 24: P_EPINGLE(0.27, 0.73, 0.39),
+  ...Object.fromEntries([25, 26, 27, 28, 29, 30, 31, 32].flatMap((n) => [[n, P_DEBORD(0.33)], [`${n}A`, P_DEBORD(0.32)]])),
+  33: P_TABLE, 34: P_TABLE, 35: P_TABLE_B, 36: P_TABLE, 37: P_TABLE_B, 38: P_TABLE, 39: P_TABLE_B, 40: P_TABLE,
+  '42a': () => F.L(12.0), '42b': () => F.H1(2.35, 0.25), 43: () => F.L(12.0), 44: () => F.L(12.0), 45: () => F.L(3.34),
+  46: () => F.P([0.18, 0.06], [0, 0.06], [0, 0], [10.42, 0], [11.07, 0.012]), 47: () => F.L(12.0), 48: () => F.L(5.2),
+  '49a': () => F.L(12.0), '49b': () => F.L(6.44), 50: () => F.L(2.24), 51: () => F.L(2.26), '52a': () => F.L(12.0), '52b': () => F.L(3.34), '53a': () => F.L(12.0), '53b': () => F.L(3.34),
+  54: () => F.T(0.8, 97, 0.63), 55: () => F.T(0.74, 25, 0.51), 56: () => F.R(0.24, 0.31), 57: () => F.S(0.21, 0.27, 3, 0), '57A': () => F.S(0.15, 0.245, 4, 0),
+  58: () => F.T(0.3, 41, 0.32, -76, 0.5), 59: () => F.T(0.29, 36, 0.48), 60: () => F.T(0.3, 20, 0.5), 61: () => F.T(0.3, 12, 0.5), 62: () => F.T(0.5, 91, 0.4),
+  63: () => F.Lb(1.92, 0.43), '64a': () => F.L(12.0), '64b': () => F.L(2.95), 65: () => F.S(0.43, 0.39), 66: () => F.S(0.36, 0.49),
+}];
+// Façonnage d'un repère (élément, n° de tableau, repère) ou null
+function facOf(el, ti, rep) {
+  const T = FAC[el]?.[ti] || FAC[el]?.[0];
+  const f = T && T[rep];
+  return f ? f() : null;
+}
+
+/* ---------- Accès à la nomenclature du dossier ---------- */
+const NOMROWS = {};
+function nomRow(el, ti, rep) {
+  const k = `${el}|${ti}`;
+  if (!NOMROWS[k]) {
+    const E = (window.PONT_DOSSIER?.elements || []).find((e) => e.id === el);
+    NOMROWS[k] = {};
+    if (E && E.nomenclatures[ti]) for (const r of E.nomenclatures[ti].rows) if (!(r.rep in NOMROWS[k])) NOMROWS[k][r.rep] = r;
   }
-  for (let y = -4.72; y <= 4.721; y += 0.16) {
-    setTag(E, 'sem-inf-s', sc); bar('semelles', 32, W(s - 2.92, zb2, y), W(s + 2.92, zb2, y));
-    setTag(E, 'sem-sup-s', sc); bar('semelles', 25, W(s - 2.92, zt2, y), W(s + 2.92, zt2, y));
+  return NOMROWS[k][rep] || null;
+}
+// prépare un repère : étiquette, façonnage, diamètre, nombre du dossier
+const PLACE = {};   // el|ti|rep -> 'releve' | 'interprete'
+function R_(el, ti, rep, sc, how = 'releve') {
+  setTag(el, `r:${ti}:${rep}`, sc);
+  PLACE[`${el}|${ti}|${rep}`] = how;
+  const r = nomRow(el, ti, rep);
+  return { sh: facOf(el, ti, rep) || F.L(r?.lu || 1), d: r?.d || 10, n: r?.tot ?? 0, r };
+}
+const famOf = (el, rep) => ({ 'pieux-culees': 'pieux', 'pieux-p1-p2': 'pieux', 'pieux-p3-p4': 'pieux', 'pile-chevetre': 'chevetres', culee: 'culees', 'dalle-transition': 'culees',
+  poutre: 'poutres', entretoises: 'entretoises', hourdis: 'hourdis', predalles: 'predalles', 'corniches-garde-corps': 'corniches' }[el] || (el === 'pile-fut-semelle' ? (parseInt(rep, 10) <= 7 ? 'semelles' : 'futs') : 'poutres'));
+// pose n barres d'un repère sur les positions données par gen(i) -> [O, U, V]
+function lay(el, ti, rep, sc, n, gen, how) {
+  const { sh, d } = R_(el, ti, rep, sc, how), fam = famOf(el, rep);
+  for (let i = 0; i < n; i++) { const g = gen(i); if (g) put(fam, d, g[3] || sh, g[0], g[1], g[2]); }
+}
+const cnt = (el, ti, rep) => nomRow(el, ti, rep)?.tot ?? 0;
+const nrm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+
+/* ---------- Pieux (PE-08) ---------- */
+function pieuExact(el, sc, s, t, ztop, zbot) {
+  const len = ztop - zbot, cage0 = zbot + 0.1, cageTop = ztop + 1.28;
+  // cerces HA20 : rep. 1 dans la tête (attente), rep. 2 sur 3 m, rep. 3 en partie courante
+  const hoopRep = (rep, z0, e, how) => { const n = cnt(el, 0, rep); R_(el, 0, rep, sc, how); for (let i = 0; i < n; i++) { hoop(HOOPS.pieux, W(s, z0 - i * e, t), 0); TAGS[CUR].L += 2 * Math.PI * 0.51 + 0.8; } };
+  hoopRep('1', ztop + 0.9, 0.2);
+  hoopRep('2', ztop - 0.05, 0.1);
+  hoopRep('3', ztop - 3.2, 0.15);
+  // 16 HA25 filants
+  const ang = (k) => (k + 0.5) / 16 * Math.PI * 2, P = (k) => [s + Math.cos(ang(k)) * 0.475, 0, t + Math.sin(ang(k)) * 0.475];
+  const vert = (rep, ks, fromTop) => { const r = nomRow(el, 0, rep); if (!r) return; lay(el, 0, rep, sc, ks.length, (i) => { const p = P(ks[i]); return [[p[0], fromTop ? cageTop - r.lu : cage0, p[2]], AX.z, AX.s]; }); };
+  const even = [0, 2, 4, 6, 8, 10, 12, 14], odd = [1, 3, 5, 7, 9, 11, 13, 15], all16 = [...even, ...odd];
+  if (el === 'pieux-culees') { vert('4', even, false); vert('4A', even, true); vert('5', odd, false); vert('5A', odd, true); }
+  else vert('4', all16, false);
+  // cerce de montage DX25 et centreurs DX25
+  const dxRep = el === 'pieux-culees' ? '6' : '5', cRep = el === 'pieux-culees' ? '7' : '6';
+  { const r = nomRow(el, 0, dxRep); const n = r?.tot || 0, e = r?.esp || 2.5; R_(el, 0, dxRep, sc); for (let i = 0; i < n; i++) { hoop(HOOPS.pieuxDX, W(s, cage0 + 0.5 + i * e, t), 0); TAGS[CUR].L += 2 * Math.PI * 0.45 + 1.25; } }
+  { const n = cnt(el, 0, cRep), per = n % 5 === 0 ? 5 : 4, lv = n / per;
+    lay(el, 0, cRep, sc, n, (i) => { const lvl = Math.floor(i / per), a = (i % per) / per * Math.PI * 2 + 0.3, z = cage0 + 1 + lvl * (len - 2) / Math.max(1, lv - 1);
+      return [[s + Math.cos(a) * 0.5, z, t + Math.sin(a) * 0.5], AX.z, [Math.cos(a), 0, Math.sin(a)]]; }); }
+}
+
+/* ---------- Pile : semelle et fût (PE-09) ---------- */
+function pileExact(P) {
+  const E = 'pile-fut-semelle', s = P.s, sc = P.id, z3 = P.z3, z2 = P.z2, z1 = P.z1;
+  const t58 = spread(-4.56, 4.56, 58), s36 = spread(s - 2.8, s + 2.8, 36);
+  lay(E, 0, '1', sc, 58, (i) => [[s - 2.95, z3 + 0.07, t58[i]], AX.s, AX.z]);
+  lay(E, 0, '2', sc, 36, (i) => [[s36[i], z3 + 0.105, -4.75], AX.t, AX.z]);
+  lay(E, 0, '3', sc, 58, (i) => [[s - 2.95, z2 - 0.06, t58[i]], AX.s, AX.mz]);
+  lay(E, 0, '4a', sc, 36, (i) => [[s36[i], z2 - 0.095, -4.75], AX.t, AX.mz]);
+  lay(E, 0, '4b', sc, 36, (i) => [[s36[i], z2 - 0.095, 4.75], AX.mt, AX.mz]);
+  const zl = spread(z3 + 0.25, z2 - 0.25, 7);
+  lay(E, 0, '5', sc, 14, (i) => { const f = i < 7 ? -1 : 1; return [[s - 2.95, zl[i % 7], f * 4.73], AX.s, f < 0 ? AX.t : AX.mt]; });
+  lay(E, 0, '6', sc, 14, (i) => { const f = i < 7 ? -1 : 1; return [[s + f * 2.93, zl[i % 7], -4.735], AX.t, f < 0 ? AX.s : AX.ms]; });
+  { const tt = spread(-4.48, 4.48, 29), ss = spread(s - 2.72, s + 2.72, 18), n = cnt(E, 0, '7');
+    lay(E, 0, '7', sc, n, (i) => { const k = i >> 1, a = tt[k % 29], b = ss[Math.floor(k / 29) % 18]; return i % 2 ? [[b, z3 + 0.06, a - 0.11], AX.z, AX.t] : [[b - 0.11, z3 + 0.06, a], AX.z, AX.s]; }); }
+  // Fût : 114 verticales (attentes avec pied de 0,49 m et filantes), recouvrement de 1,00 m
+  const per = (R) => 2 * 1.15 + 2 * Math.PI * R;
+  const ptAt = (R, d) => { // abscisse curviligne d sur le contour oblong (demi-longueur droite 0,575)
+    const L = 0.575, seg = [2 * L, Math.PI * R, 2 * L, Math.PI * R]; d = ((d % per(R)) + per(R)) % per(R);
+    for (let k = 0; k < 4; k++) { if (d <= seg[k]) { const f = d / seg[k]; const [a, b] = oblongAt(R, L, k, f); const n = k === 0 ? [1, 0] : k === 2 ? [-1, 0] : [a / R, (b - (k === 1 ? L : -L)) / R]; return { a, b, n }; } d -= seg[k]; }
+    return { a: R, b: 0, n: [1, 0] };
+  };
+  const groups = [ // [attente, filante, nombre total, face]
+    ['16', '17', 'o'], ['20', '21', 'o'], ['8', '9', 'o'], ['10', '11', 'o'],
+    ['18', '19', 'i'], ['22', '23', 'i'], ['12', '13', 'i'], ['14', '15', 'i']];
+  for (const face of ['o', 'i']) {
+    const R = face === 'o' ? 1.115 : 0.835, gs = groups.filter((g) => g[2] === face);
+    const total = gs.reduce((a, g) => a + Math.max(cnt(E, 0, g[0]), cnt(E, 0, g[1])), 0), stp = per(R) / total;
+    let k = 0;
+    for (const [a, b] of gs) {
+      const na = cnt(E, 0, a), nb = cnt(E, 0, b), n = Math.max(na, nb), ra = nomRow(E, 0, a), rb = nomRow(E, 0, b);
+      const h = (ra?.lu || 3) - 0.43, startB = z1 + 1.43 - (rb?.lu || 7);
+      const pos = Array.from({ length: n }, (_, i) => ptAt(R, (k + i + 0.5) * stp));
+      lay(E, 0, a, sc, na, (i) => { const p = pos[i]; const sh = F.Lb(h, 0.49); return [[s + p.a, z3 + 0.11, p.b], AX.z, [p.n[0] * (face === 'o' ? 1 : -1), 0, p.n[1] * (face === 'o' ? 1 : -1)], sh]; });
+      lay(E, 0, b, sc, nb, (i) => { const p = pos[i]; return [[s + p.a, startB, p.b], AX.z, AX.s]; });
+      k += n;
+    }
   }
-  setTag(E, 'sem-epingle', sc);
-  for (let x = -2.88; x <= 2.881; x += 0.32) for (let y = -4.64; y <= 4.641; y += 0.32) bar('semelles', 10, W(s + x, zb, y), W(s + x, zt, y));
-  // Fût
-  setTag(E, 'fut-vert', sc);
-  for (const R of [1.115, 0.835]) for (const [ds, dt] of oblongSamples(R, 0.575, 0.14)) bar('futs', 20, W(s + ds, P.z3 + 0.15, dt), W(s + ds, P.z1 + 1.6, dt));
-  setTag(E, 'fut-cerce', sc);
-  let z = P.z2 + 0.06;
-  while (z < P.z1 - 0.04) { hoop(HOOPS.futO, W(s, z, 0)); hoop(HOOPS.futI, W(s, z, 0)); z += (z - P.z2 < 1.5 || P.z1 - z < 1.5) ? 0.1 : 0.2; }
-  setTag(E, 'fut-epingle', sc);
-  for (let ze = P.z2 + 0.2; ze < P.z1 - 0.1; ze += 0.4) for (let k = 0; k < 4; k++) {
-    const n = k % 2 ? 6 : 3;
-    for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, [a1, b1] = oblongAt(0.815, 0.575, k, f), [a2, b2] = oblongAt(1.135, 0.575, k, f); bar('futs', 10, W(s + a1, ze, b1), W(s + a2, ze, b2)); }
-  }
-  // Chevêtre (PE-10)
-  const C = 'pile-chevetre', z1 = P.z1, top = (t) => z1 + 2.675 - 0.025 * Math.abs(t);
+  // demi-cerces HA12 : 21 niveaux e = 0,10 (10 en pied, 11 en tête) et 20 niveaux e = 0,20
+  const lvA = [...steps(z2 + 0.05, 0.1, 10), ...steps(z2 + 4.95, 0.1, 11)], lvB = steps(z2 + 1.05, 0.2, 20);
+  const half = (rep, R, lv) => lay(E, 0, rep, sc, lv.length * 2, (i) => { const z = lv[i >> 1], e = i % 2 ? -1 : 1; return [[s, z, e * 0.575], e > 0 ? AX.s : AX.ms, e > 0 ? AX.t : AX.mt]; });
+  half('24', 1.13, lvA); half('25', 0.8, lvA); half('26', 1.13, lvB); half('27', 0.8, lvB);
+  // cadres de liaison des parois : 10 rectangulaires sur les parties droites, 19 trapézoïdaux dans les arrondis
+  const rect = (rep, lv) => lay(E, 0, rep, sc, lv.length * 10, (i) => { const z = lv[Math.floor(i / 10)], j = i % 10, side = j < 5 ? 1 : -1, tt = -0.46 + (j % 5) * 0.23;
+    return [[s + side * 0.805, z, tt - 0.085], side > 0 ? AX.s : AX.ms, AX.t]; });
+  const trap = (rep, lv) => lay(E, 0, rep, sc, lv.length * 19, (i) => { const z = lv[Math.floor(i / 19)], j = i % 19, end = j < 10 ? 1 : -1, m = end > 0 ? 10 : 9, f = ((end > 0 ? j : j - 10) + 0.5) / m;
+    const ph = end > 0 ? Math.PI * f : Math.PI + Math.PI * f, c = [Math.cos(ph), 0, Math.sin(ph)];
+    return [[s + 0.805 * c[0], z, end * 0.575 + 0.805 * c[2]], c, [-c[2], 0, c[0]]]; });
+  rect('28', lvA); rect('29', lvB); trap('30', lvA); trap('31', lvB);
+}
+
+/* ---------- Chevêtre de pile (PE-10) ---------- */
+function chevetreExact(P) {
+  const E = 'pile-chevetre', s = P.s, sc = P.id, z1 = P.z1;
+  const top = (t) => z1 + 2.675 - 0.025 * Math.abs(t);
   const bot = (t) => { const a = Math.abs(t); return a <= 1.85 ? z1 : z1 + 1.5 * Math.min(1, (a - 1.85) / 5.15); };
-  for (let i = 0; i < 24; i++) {
-    const ss = s - 1.265 + i * (2.53 / 23);
-    setTag(C, 'chev-sup', sc);
-    poly('chevetres', 32, [W(ss, top(6.94) - 0.9, -6.94), W(ss, top(6.94) - 0.06, -6.94), W(ss, top(0) - 0.06, 0), W(ss, top(6.94) - 0.06, 6.94), W(ss, top(6.94) - 0.9, 6.94)]);
-    setTag(C, 'chev-inf', sc);
-    poly('chevetres', 25, [W(ss, bot(6.94) + 0.9, -6.94), W(ss, bot(6.94) + 0.06, -6.94), W(ss, z1 + 0.06, -1.85), W(ss, z1 + 0.06, 1.85), W(ss, bot(6.94) + 0.06, 6.94), W(ss, bot(6.94) + 0.9, 6.94)]);
+  const s24 = spread(s - 1.265, s + 1.265, 24);
+  // rep. 1 : lit inférieur, deux moitiés recouvrantes, relevées le long de l'évasement
+  lay(E, 0, '1', sc, 48, (i) => { const h = i < 24 ? 1 : -1; return [[s24[i % 24], z1 + 0.06 + (h < 0 ? 0.03 : 0), h * 0.62], h > 0 ? AX.mt : AX.t, AX.z]; });
+  // lits supérieurs HA32 : (2 + 3) et (4 + 5), suivant le toit à 2,5 %
+  const Ur = nrm([0, 0.025, 1]), Vr = nrm([0, -1, 0.025]), Ul = nrm([0, 0.025, -1]), Vl = nrm([0, -1, -0.025]);
+  lay(E, 0, '2', sc, 24, (i) => [[s24[i], top(6.94) - 0.06, -6.94], Ur, Vr]);
+  lay(E, 0, '3', sc, 24, (i) => [[s24[i], top(6.94) - 0.06, 6.94], Ul, Vl]);
+  lay(E, 0, '4', sc, 24, (i) => [[s24[i] + 0.03, top(4.53) - 0.125, -4.53], Ur, Vr]);
+  lay(E, 0, '5', sc, 24, (i) => [[s24[i] + 0.03, top(6.94) - 0.125, -6.94], Ur, Vr]);
+  // aciers de peau 6a / 6b (4 lits × 2 faces)
+  const zp = [1.6, 1.85, 2.1, 2.35].map((d) => z1 + d);
+  lay(E, 0, '6a', sc, 8, (i) => [[s + (i < 4 ? -1.29 : 1.29), zp[i % 4], -6.94], AX.t, AX.s]);
+  lay(E, 0, '6b', sc, 8, (i) => [[s + (i < 4 ? -1.29 : 1.29), zp[i % 4], 6.94], AX.mt, AX.s]);
+  // U d'about (9 par extrémité), aciers de peau variables de l'évasement (6 lits × 2 faces)
+  lay(E, 0, '7', sc, 18, (i) => { const e = i < 9 ? -1 : 1, t = e * (6.9 - (i % 9) * 0.25); return [[s - 1.28, top(t) - 0.2, t], AX.s, AX.mz]; }, 'interprete');
+  { const zl = [0.3, 0.55, 0.8, 1.05, 1.3, 1.55].map((d) => z1 + d);
+    lay(E, 0, '8', sc, 12, (i) => { const z = zl[i % 6], a = Math.min(6.94, 1.85 + 5.15 * (z - z1 - 0.06) / 1.5); return [[s + (i < 6 ? -1.29 : 1.29), z, -a], AX.t, AX.s, F.L(2 * a)]; }); }
+  // cadres : zone centrale (9 + 9 positions) et évasement (21 + 21 positions)
+  const tc = [...steps(0.05, 0.2, 9), ...steps(-0.05, -0.2, 9)], te = [...steps(1.95, 0.25, 21), ...steps(-1.95, -0.25, 21)];
+  const s11 = spread(s - 1.18, s + 1.01, 11);
+  lay(E, 0, '9', sc, 18, (i) => [[s - 1.295, z1 + 0.045, tc[i]], AX.s, AX.z]);
+  lay(E, 0, '10', sc, 198, (i) => { const t = tc[i % 18] + 0.02, k = Math.floor(i / 18); return [[s11[k], z1 + 0.045, t], AX.s, AX.z]; });
+  lay(E, 0, '11', sc, 42, (i) => { const t = te[i]; return [[s - 0.085, bot(t) + 0.045, t + 0.02], AX.s, AX.z, F.R(0.17, top(t) - bot(t) - 0.09)]; });
+  { const n = cnt(E, 0, '12');
+    lay(E, 0, '12', sc, n, (i) => { const t = te[i % 42] + (Math.floor(i / 42) - 5) * 0.006; return [[s - 1.295, bot(t) + 0.045, t], AX.s, AX.z, F.R(2.59, top(t) - bot(t) - 0.09)]; }); }
+  // filants internes : 13a / 13b (4 lits × 11) et 14 (6 lits × 11, longueur variable)
+  lay(E, 0, '13a', sc, 44, (i) => [[s11[i % 11] + 0.04, zp[Math.floor(i / 11)] + 0.02, -6.9], AX.t, AX.s]);
+  lay(E, 0, '13b', sc, 44, (i) => [[s11[i % 11] + 0.04, zp[Math.floor(i / 11)] + 0.02, 6.9], AX.mt, AX.s]);
+  { const zl = [0.12, 0.35, 0.6, 0.85, 1.1, 1.35].map((d) => z1 + d);
+    lay(E, 0, '14', sc, 66, (i) => { const z = zl[Math.floor(i / 11)], a = Math.min(6.9, 1.85 + 5.15 * Math.max(0, z - z1 - 0.06) / 1.5); return [[s11[i % 11] + 0.04, z, -a], AX.t, AX.s, F.L(2 * a)]; }); }
+  // épingles HA10 entre faces (rep. 15)
+  { const cand = [];
+    for (let t = -6.8; t <= 6.8 + 1e-6; t += 0.2) for (let z = bot(t) + 0.2; z < top(t) - 0.15; z += 0.3) cand.push([t, z]);
+    const n = cnt(E, 0, '15'), pick = (i) => cand[Math.floor(i * cand.length / n)];
+    lay(E, 0, '15', sc, n, (i) => { const [t, z] = pick(i); return [[s - 1.29, z, t], AX.s, AX.z]; }); }
+  // butées de sécurité (2) : rep. 16, 17, 18 ; bossages d'appareils d'appui (10) : rep. 19 à 25
+  const butT = [1.55, -1.55], sb22 = spread(s - 1.26, s + 1.26, 22);
+  lay(E, 0, '16', sc, 88, (i) => { const b = butT[i % 2], row = Math.floor(i / 2) % 2, k = Math.floor(i / 4); return [[sb22[k], top(b) + 0.58, b + (row ? 0.6 : -0.6)], AX.mz, AX.t]; }, 'interprete');
+  lay(E, 0, '17', sc, 44, (i) => { const b = butT[i % 2], k = Math.floor(i / 2); return [[sb22[k], top(b) + 0.5, b - 0.67], AX.t, AX.mz]; }, 'interprete');
+  lay(E, 0, '18', sc, 6, (i) => { const b = butT[i % 2], k = Math.floor(i / 2); return [[s - 1.295, top(b) + 0.1 + k * 0.2, b - 0.67], AX.t, AX.s, F.R(1.34, 2.59)]; }, 'interprete');
+  const boss = [];
+  for (const ds of [-P.half, P.half]) for (const tb of TB) boss.push([s + ds, tb]);
+  lay(E, 0, '19', sc, 60, (i) => { const [bs, bt] = boss[i % 10], k = Math.floor(i / 10); return [[bs - 0.09, top(bt) - 0.08 - k * 0.07, bt - 0.67], AX.t, AX.s, F.R(1.34, 0.18)]; }, 'interprete');
+  lay(E, 0, '20', sc, 216, (i) => { const [bs, bt] = boss[i % 10], k = Math.floor(i / 10); return [[bs - 0.25 + (k % 6) * 0.1, top(bt) - 0.3, bt - 0.65 + Math.floor(k / 6) * 0.36], AX.t, AX.z]; }, 'interprete');
+  lay(E, 0, '21', sc, 30, (i) => { const [bs, bt] = boss[i % 10], k = Math.floor(i / 10); return [[bs - 0.25, top(bt) + 0.05, bt - 0.2 + k * 0.2], AX.s, AX.mz, F.U(0.49, 0.5)]; }, 'interprete');
+  lay(E, 0, '22', sc, 50, (i) => { const [bs, bt] = boss[i % 10], k = Math.floor(i / 10); return [[bs - 0.2, top(bt) + 0.05, bt - 0.24 + k * 0.12], AX.s, AX.mz, F.U(0.39, 0.5)]; }, 'interprete');
+  for (const [rep, w] of [['23', 0.36], ['24', 0.43], ['25', 0.34]]) {
+    const n = cnt(E, 0, rep);
+    lay(E, 0, rep, sc, n, (i) => { const [bs, bt] = boss[i % 10]; return [[bs - w / 2, top(bt) - 0.06 - Math.floor(i / 10) * 0.08, bt - 0.15], AX.s, AX.t]; }, 'interprete');
   }
-  setTag(C, 'chev-cadre', sc);
-  for (let t = -6.9; t <= 6.9 + 1e-6; t += 0.25) poly('chevetres', 14, [W(s - 1.28, bot(t) + 0.045, t), W(s + 1.28, bot(t) + 0.045, t), W(s + 1.28, top(t) - 0.045, t), W(s - 1.28, top(t) - 0.045, t)], true);
-  setTag(C, 'chev-peau', sc);
-  for (let zz = z1 + 0.3; zz < z1 + 2.45; zz += 0.25) { const a = zz >= z1 + 1.5 ? 6.94 : Math.min(6.94, 1.85 + 5.15 * (zz - z1 - 0.06) / 1.5); for (const ds of [-1.285, 1.285]) bar('chevetres', 14, W(s + ds, zz, -a), W(s + ds, zz, a)); }
 }
-function culeeCages(C) {
-  const U = (u) => C.s + C.dir * u, z2 = C.z2, top = (t) => z2 + 1.675 - 0.025 * Math.abs(t), sc = C.id, E = 'culee';
-  for (const t of TB) pieuCage(C.s, t, z2, C.z3, 'pieux-culees', sc);
-  for (let i = 0; i < 20; i++) {
-    const s = U(-1.34 + i * (1.98 / 19));
-    setTag(E, 'cul-chev-sup', sc);
-    poly('culees', 25, [W(s, top(6.94) - 0.86, -6.94), W(s, top(6.94) - 0.06, -6.94), W(s, top(0) - 0.06, 0), W(s, top(6.94) - 0.06, 6.94), W(s, top(6.94) - 0.86, 6.94)]);
-    setTag(E, 'cul-chev-inf', sc);
-    bar('culees', 25, W(s, z2 + 0.06, -6.94), W(s, z2 + 0.06, 6.94));
+
+/* ---------- Culée (PE-11) et dalle de transition (PE-12) ---------- */
+function culeeExact(C) {
+  const E = 'culee', sc = C.id, dir = C.dir, U = (u) => C.s + dir * u, z2 = C.z2;
+  const Sd = [dir, 0, 0], mSd = [-dir, 0, 0];
+  const top = (t) => z2 + 1.675 - 0.025 * Math.abs(t);
+  const uw = spread(-1.34, 0.64, 20);
+  // chevêtre : lit inférieur (1a + 1b), lit supérieur suivant le toit (2 + 2A)
+  lay(E, 0, '1a', sc, 20, (i) => [[U(uw[i]), z2 + 0.06, -6.94], AX.t, AX.z]);
+  lay(E, 0, '1b', sc, 20, (i) => [[U(uw[i]), z2 + 0.06, 6.94], AX.mt, AX.z]);
+  const Ur = nrm([0, 0.025, 1]), Vr = nrm([0, -1, 0.025]), Ul = nrm([0, 0.025, -1]), Vl = nrm([0, -1, -0.025]);
+  lay(E, 0, '2', sc, 20, (i) => [[U(uw[i]), top(6.94) - 0.06, -6.94], Ur, Vr]);
+  lay(E, 0, '2A', sc, 20, (i) => [[U(uw[i]) + 0.03, top(6.94) - 0.09, 6.94], Ul, Vl]);
+  // cadres HA16 (35 + 35) et cadres intérieurs emboîtés HA10 (9 par position)
+  const t70 = [...steps(0.1, 0.2, 35), ...steps(-0.1, -0.2, 35)], s0 = Math.min(U(-1.37), U(0.67));
+  lay(E, 0, '3', sc, 70, (i) => [[s0, z2 + 0.045, t70[i]], AX.s, AX.z]);
+  lay(E, 0, '4', sc, 630, (i) => { const k = i % 9, w = 0.23 + 1.37 * k / 8, h = 0.15 + 1.29 * k / 8; return [[s0 + (2.04 - w) / 2, z2 + 0.045 + (1.44 - h) / 2, t70[Math.floor(i / 9)] + 0.03], AX.s, AX.z, F.R(w, h)]; });
+  lay(E, 0, '5', sc, 350, (i) => [[s0, z2 + 0.25 + (i % 5) * 0.27, t70[Math.floor(i / 5)] - 0.03], AX.s, AX.z]);
+  const zl5 = spread(z2 + 0.25, z2 + 1.35, 5);
+  lay(E, 0, '6a', sc, 10, (i) => [[i < 5 ? U(-1.37) : U(0.67), zl5[i % 5], -6.94], AX.t, AX.s]);
+  lay(E, 0, '6b', sc, 10, (i) => [[i < 5 ? U(-1.37) : U(0.67), zl5[i % 5], 6.94], AX.mt, AX.s]);
+  const u9 = spread(-1.2, 0.5, 9);
+  lay(E, 0, '7a', sc, 45, (i) => [[U(u9[i % 9]), zl5[Math.floor(i / 9)] + 0.03, -6.94], AX.t, AX.s]);
+  lay(E, 0, '7b', sc, 45, (i) => [[U(u9[i % 9]), zl5[Math.floor(i / 9)] + 0.03, 6.94], AX.mt, AX.s]);
+  lay(E, 0, '8', sc, 10, (i) => { const e = i < 5 ? 1 : -1; return [[s0 + 0.015, zl5[i % 5] + 0.06, e * 6.94], AX.s, e > 0 ? AX.mt : AX.t]; });
+  // butées (2) et bossages (5) : rep. 9 à 18
+  const butT = [1.55, -1.55], uB = spread(-1.05, 0.62, 15);
+  lay(E, 0, '9', sc, 60, (i) => { const b = butT[i % 2], row = Math.floor(i / 2) % 2, k = Math.floor(i / 4); return [[U(uB[k]), top(b) + 0.58, b + (row ? 0.6 : -0.6)], AX.mz, AX.t]; }, 'interprete');
+  lay(E, 0, '10', sc, 30, (i) => { const b = butT[i % 2], k = Math.floor(i / 2); return [[U(uB[k]), top(b) + 0.5, b - 0.67], AX.t, AX.mz]; }, 'interprete');
+  lay(E, 0, '11', sc, 6, (i) => { const b = butT[i % 2], k = Math.floor(i / 2); return [[Math.min(U(-1.1), U(0.64)), top(b) + 0.1 + k * 0.2, b - 0.67], AX.t, AX.s]; }, 'interprete');
+  const boss = TB.map((tb) => [U(0), tb]);
+  lay(E, 0, '12', sc, 42, (i) => { const [bs, bt] = boss[i % 5], k = Math.floor(i / 5); return [[bs - 0.09, top(bt) - 0.08 - (k % 9) * 0.07, bt - 0.67], AX.t, AX.s]; }, 'interprete');
+  lay(E, 0, '13', sc, 180, (i) => { const [bs, bt] = boss[i % 5], k = Math.floor(i / 5); return [[bs - 0.3 + (k % 6) * 0.1, top(bt) - 0.3, bt - 0.6 + Math.floor(k / 6) * 0.24], AX.t, AX.z]; }, 'interprete');
+  lay(E, 0, '14', sc, 15, (i) => { const [bs, bt] = boss[i % 5], k = Math.floor(i / 5); return [[bs - 0.25, top(bt) + 0.05, bt - 0.2 + k * 0.2], AX.s, AX.mz]; }, 'interprete');
+  lay(E, 0, '15', sc, 30, (i) => { const [bs, bt] = boss[i % 5], k = Math.floor(i / 5); return [[bs - 0.2, top(bt) + 0.05, bt - 0.3 + k * 0.12], AX.s, AX.mz]; }, 'interprete');
+  for (const [rep, w] of [['16', 0.36], ['17', 0.43], ['18', 0.34]]) {
+    const n = cnt(E, 0, rep);
+    lay(E, 0, rep, sc, n, (i) => { const [bs, bt] = boss[i % 5]; return [[bs - w / 2, top(bt) - 0.06 - Math.floor(i / 5) * 0.08, bt - 0.15], AX.s, AX.t]; }, 'interprete');
   }
-  setTag(E, 'cul-cadre', sc);
-  for (let t = -6.9; t <= 6.9 + 1e-6; t += 0.2) { const a = U(-1.36), b = U(0.66); poly('culees', 10, [W(a, z2 + 0.045, t), W(b, z2 + 0.045, t), W(b, top(t) - 0.045, t), W(a, top(t) - 0.045, t)], true); }
-  const zg = ZLR(U(-0.9)) - 0.065;
-  setTag(E, 'gg-vert', sc);
-  for (let t = -6.65; t <= 6.65 + 1e-6; t += 0.1) for (const u of [-1.365, -1.135]) bar('culees', 14, W(U(u), z2 + 0.3, t), W(U(u), zg - 0.025 * Math.abs(t) - 0.05, t));
-  setTag(E, 'gg-horiz', sc);
-  for (let z = z2 + 1.7; z < zg - 0.25; z += 0.2) for (const u of [-1.37, -1.13]) bar('culees', 14, W(U(u), z, -6.65), W(U(u), z, 6.65));
+  // mur garde-grève, tête et corbeau
+  const zg = ZLR(U(-0.9)) - 0.065, zgg = (t) => zg - 0.025 * Math.abs(t);
+  const t135 = spread(-6.65, 6.65, 135), t70g = spread(-6.6, 6.6, 70), t134 = spread(-6.6, 6.6, 134);
+  lay(E, 0, '25', sc, 135, (i) => { const t = t135[i]; return [[U(-1.135), zgg(t) - 0.05 - 0.67 - 3.51 + 0.67, t], AX.z, Sd]; });
+  lay(E, 0, '26', sc, 70, (i) => { const t = t70g[i]; return [[U(-1.365), zgg(t) - 0.08 - 3.51, t], AX.z, Sd]; });
+  lay(E, 0, '27', sc, 70, (i) => { const t = t70g[i] + 0.05; return [[U(-1.37), zg - 0.62, t], mSd, AX.z]; }, 'interprete');
+  lay(E, 0, '20', sc, 134, (i) => { const t = t134[i] + 0.03; return [[U(-1.66), zg - 0.92, t], Sd, AX.z]; }, 'interprete');
+  const gLine = (rep, n, uu, z0, dz) => lay(E, 0, rep, sc, n, (i) => [[U(uu), z0 + (i % (n)) * dz, rep.endsWith('b') ? 6.9 : -6.9], rep.endsWith('b') ? AX.mt : AX.t, AX.s]);
+  gLine('19a', 8, -1.55, zg - 0.9, 0.035); gLine('19b', 8, -1.55, zg - 0.9, 0.035);
+  gLine('21a', 11, -1.13, z2 + 1.75, 0.15); gLine('21b', 11, -1.13, z2 + 1.75, 0.15);
+  gLine('22a', 3, -0.9, zg - 0.12, 0.0); gLine('22b', 3, -0.9, zg - 0.12, 0.0);
+  gLine('23a', 15, -1.37, z2 + 1.75, 0.15); gLine('23b', 15, -1.37, z2 + 1.75, 0.15);
+  lay(E, 0, '24', sc, 7, (i) => [[U(-1.05 + i * 0.055), zg - 0.06, -6.9], Ur, Vr], 'interprete');
+  lay(E, 0, '24A', sc, 7, (i) => [[U(-1.05 + i * 0.055), zg - 0.06, 6.9], AX.mt, AX.s], 'interprete');
+  // murs en retour (2) : rep. 28 à 40
   const wtop = (u) => ZLR(U(u)) + 0.13, zEnd = wtop(-5.67) - 0.5;
   const wbot = (u) => (u >= -1.4 ? z2 : z2 + 0.3 + (zEnd - z2 - 0.3) * ((-1.4 - u) / 4.27));
-  setTag(E, 'murs', sc);
-  for (const sg of [-1, 1]) for (const tt of [6.76, 6.94]) {
-    const t = sg * tt;
-    for (let u = -5.6; u <= -0.72; u += 0.2) bar('culees', 12, W(U(u), wbot(u) + 0.05, t), W(U(u), wtop(u) - 0.05, t));
-    for (let z = z2 + 0.15; z < wtop(-0.67) - 0.08; z += 0.2) {
-      let umin = -5.6;
-      if (z <= z2 + 0.3) umin = -1.35;
-      else if (z < zEnd) umin = Math.max(-5.6, -1.4 - (z - z2 - 0.3) / (zEnd - z2 - 0.3) * 4.27);
-      bar('culees', 12, W(U(umin), z, t), W(U(-0.72), z, t));
-    }
-  }
-  // Dalle de transition (PE-12)
-  const D = 'dalle-transition', zd = (u) => zg - 0.35 - 0.05 * (-1.4 - u);
-  setTag(D, 'dt-inf-long', sc);
-  for (let t = -6.45; t <= 6.45 + 1e-6; t += 0.15) bar('culees', 14, W(U(-1.45), zd(-1.45) - 0.265, t), W(U(-4.35), zd(-4.35) - 0.265, t));
-  setTag(D, 'dt-inf-trans', sc);
-  for (let u = -1.45; u >= -4.35 - 1e-6; u -= 0.15) bar('culees', 12, W(U(u), zd(u) - 0.25, -6.45), W(U(u), zd(u) - 0.25, 6.45));
-  setTag(D, 'dt-sup', sc);
-  for (let t = -6.45; t <= 6.45 + 1e-6; t += 0.3) bar('culees', 10, W(U(-1.45), zd(-1.45) - 0.04, t), W(U(-4.35), zd(-4.35) - 0.04, t));
-  for (let u = -1.45; u >= -4.35 - 1e-6; u -= 0.3) bar('culees', 10, W(U(u), zd(u) - 0.05, -6.45), W(U(u), zd(u) - 0.05, 6.45));
+  const u43 = spread(-0.8, -5.5, 43), sides = [-1, 1];
+  lay(E, 0, '36', sc, 86, (i) => { const sg = sides[i % 2], u = u43[Math.floor(i / 2)], h = Math.max(0.44, wtop(u) - wbot(u) - 0.12); return [[U(u), wbot(u) + 0.06, sg * 6.97], AX.z, sg > 0 ? AX.mt : AX.t, F.R(h, 0.24)]; });
+  lay(E, 0, '38', sc, 86, (i) => { const sg = sides[i % 2], u = u43[Math.floor(i / 2)] + 0.03; return [[U(u), wtop(u) - 0.45, sg * 6.97], AX.z, sg > 0 ? AX.mt : AX.t]; }, 'interprete');
+  lay(E, 0, '39', sc, 86, (i) => { const sg = sides[i % 2], u = u43[Math.floor(i / 2)] - 0.03; return [[U(u), (wtop(u) + wbot(u)) / 2, sg * 7.0], sg > 0 ? AX.mt : AX.t, AX.z]; }, 'interprete');
+  const wallH = (rep, n, zf, face) => lay(E, 0, rep, sc, n, (i) => { const sg = sides[i % 2], k = Math.floor(i / 2), z = zf(k); return [[U(-0.72), z, sg * (face === 'o' ? 6.95 : 6.73)], mSd, sg > 0 ? AX.mt : AX.t]; }, 'interprete');
+  wallH('30', 14, (k) => z2 + 0.3 + k * 0.2, 'o'); wallH('31', 14, (k) => z2 + 0.3 + k * 0.2, 'i');
+  wallH('32', 16, (k) => z2 + 1.7 + k * 0.2, 'o'); wallH('33', 16, (k) => z2 + 1.7 + k * 0.2, 'i');
+  wallH('34', 16, (k) => z2 + 1.8 + k * 0.12, 'o'); wallH('34A', 6, (k) => z2 + 2.8 + k * 0.12, 'o');
+  wallH('35', 16, (k) => z2 + 1.8 + k * 0.12, 'i'); wallH('35A', 6, (k) => z2 + 2.8 + k * 0.12, 'i');
+  lay(E, 0, '37', sc, 6, (i) => { const sg = sides[i % 2]; return [[U(-0.75), wtop(-0.75) - 0.08 - Math.floor(i / 2) * 0.05, sg * 6.85], mSd, AX.z]; }, 'interprete');
+  lay(E, 0, '28', sc, 4, (i) => { const sg = sides[i % 2]; return [[U(-0.72), z2 + 0.1, sg * (6.8 + Math.floor(i / 2) * 0.1)], mSd, AX.z]; }, 'interprete');
+  lay(E, 0, '29', sc, 4, (i) => { const sg = sides[i % 2]; return [[U(-0.72), wtop(-0.72) - 0.06, sg * (6.8 + Math.floor(i / 2) * 0.1)], mSd, AX.mz]; }, 'interprete');
+  lay(E, 0, '40', sc, 14, (i) => { const sg = sides[i % 2], u = -0.9 - Math.floor(i / 2) * 0.7; return [[U(u), wbot(u) - 0.2, sg * 6.85], AX.z, AX.s]; }, 'interprete');
+  dalleExact(C, zg);
 }
-// Zones d'armatures transversales de la poutre (PE-14), depuis l'axe de la poutre
+function dalleExact(C, zg) {
+  const E = 'dalle-transition', sc = C.id, dir = C.dir, U = (u) => C.s + dir * u;
+  const zd = (u) => zg - 0.35 - 0.05 * (-1.4 - u);
+  const Ul = nrm([-dir, -0.05, 0]), Vu = nrm([-0.05 * dir, 1, 0]);
+  const t86 = spread(-6.44, 6.44, 86), t43 = spread(-6.3, 6.3, 43), u16 = spread(-1.5, -3.9, 16), u8 = spread(-1.6, -3.7, 8);
+  lay(E, 0, '1', sc, 86, (i) => [[U(-1.43), zd(-1.43) - 0.27, t86[i]], Ul, Vu]);
+  lay(E, 0, '2a', sc, 16, (i) => [[U(u16[i]), zd(u16[i]) - 0.25, -6.44], AX.t, AX.z]);
+  lay(E, 0, '2b', sc, 16, (i) => [[U(u16[i]), zd(u16[i]) - 0.25, 6.44], AX.mt, AX.z]);
+  lay(E, 0, '3', sc, 43, (i) => [[U(-1.43), zd(-1.43) - 0.04, t43[i]], Ul, Vu]);
+  lay(E, 0, '4a', sc, 8, (i) => [[U(u8[i]), zd(u8[i]) - 0.055, -6.44], AX.t, AX.z]);
+  lay(E, 0, '4b', sc, 8, (i) => [[U(u8[i]), zd(u8[i]) - 0.055, 6.44], AX.mt, AX.z]);
+  const ue = [-4.05, -4.2, -4.3];
+  lay(E, 0, '5a', sc, 3, (i) => [[U(ue[i]), zd(ue[i]) - 0.27, -6.44], AX.t, AX.z]);
+  lay(E, 0, '5b', sc, 3, (i) => [[U(ue[i]), zd(ue[i]) - 0.27, 6.44], AX.mt, AX.z]);
+  lay(E, 0, '6a', sc, 3, (i) => [[U(ue[i]), zd(ue[i]) - 0.06, -6.44], AX.t, AX.s]);
+  lay(E, 0, '6b', sc, 3, (i) => [[U(ue[i]), zd(ue[i]) - 0.06, 6.44], AX.mt, AX.s]);
+  lay(E, 0, '7', sc, 39, (i) => { const tt = -6 + (i % 13), uu = -1.9 - Math.floor(i / 13) * 0.9; return [[U(uu), zd(uu) - 0.26, tt], Ul, Vu]; }, 'interprete');
+  lay(E, 0, '8', sc, 52, (i) => { const tt = -6.4 + i * 12.8 / 51; return [[U(-1.43), zd(-1.43) - 0.15, tt], Ul, Vu]; }, 'interprete');
+  const t54 = spread(-6.45, 6.45, 54);
+  lay(E, 0, '9', sc, 54, (i) => [[U(-4.36), zd(-4.36) - 0.27, t54[i]], [dir, 0, 0], AX.z]);
+  const t7 = spread(-6, 6, 7);
+  lay(E, 0, '10', sc, 7, (i) => [[U(-1.55), zd(-1.45) - 0.4, t7[i]], AX.z, AX.s]);
+}
+
+/* ---------- Poutres VIPP (PE-14) ---------- */
 const ZONES_P = [[5.1, '0'], [8.1, 'A'], [9.2, 'B'], [11.4, 'C'], [12.5, 'D'], [14.7, 'E'], [15.8, 'F'], [99, 'G']];
-const zoneAt = (ax) => ZONES_P.find(([lim]) => ax < lim - 1e-6)[1];
-function deckCages() {
-  const xs = [];
-  for (let k = 0; k < 17; k++) xs.push(0.15 + k * 0.3);
-  for (let x = 5.15; x <= 19.0 + 1e-6; x += 0.1) xs.push(Math.round(x * 100) / 100);
-  const all = []; for (const x of xs) all.push(x, -x);
-  const heavy = (z) => z === 'B' || z === 'D' || z === 'F' || z === 'G';
-  const peak = (z) => z === 'B' || z === 'D' || z === 'F';
-  const TD = [-0.548, 0.837];   // direction du gousset inférieur (vers l'intérieur et le haut)
-  SPANS.forEach(([a, b], k) => {
-    const sm = (a + b) / 2;
-    TB.forEach((tb, j) => {
-      const sc = `S${k}B${j}`;
-      const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
-      for (const x of all) {
-        const ax = Math.abs(x), Z = zoneAt(ax), w = webHalf(ax), wf = w - 0.035, d = heavy(Z) ? 14 : 10;
-        // Étriers d'âme (rep. 9 à 16) : deux U par cours, en attente dans l'hourdis
-        setTag('poutre', `etrier:${Z}`, sc);
-        for (const sg of [-1, 1]) {
-          const dx = sg * 0.012, y0 = 0.045, y1 = 2.13;
-          poly('poutres', d, [P(x + dx, y0 + 0.18, -sg * wf), P(x + dx, y0, -sg * wf), P(x + dx, y0, sg * wf), P(x + dx, y1, sg * wf), P(x + dx, y1, -sg * wf), P(x + dx, y1 - 0.18, -sg * wf)]);
-        }
-        // Cadre de talon en V (rep. 1 à 8) : les branches remontent le long du gousset et se croisent dans l'âme
-        setTag('poutre', `talon:${Z}`, sc);
-        {
-          const diag = (0.355 + wf) / -TD[0], vert = Math.max(0.28, 0.41 - (wf - 0.09) * 1.33), x2 = x + 0.025;
-          const pts = (sg) => {
-            const t0 = sg * 0.355, tE = t0 - sg * 0.548 * diag, yE = 0.205 + TD[1] * diag;
-            return [P(x2, yE + vert, tE), P(x2, yE, tE), P(x2, 0.205, t0)];
-          };
-          const L = pts(-1), R = pts(1);
-          poly('poutres', d, [...L, P(x2, 0.045, -0.355), P(x2, 0.045, 0.355), ...R.reverse()]);
-        }
-        // Épingles de gousset (rep. 17 à 24) : en X dans le haut de l'âme
-        setTag('poutre', `gousset:${Z}`, sc);
-        for (const sg of [-1, 1]) {
-          const x3 = x - 0.025, t1 = sg * 0.35, diag = (0.35 + wf) / 0.707, yb = 1.925 - diag * 0.707;
-          poly('poutres', 10, [P(x3, 1.925, sg * (0.35 + 0.21)), P(x3, 1.925, t1), P(x3, yb, -sg * wf), P(x3, yb - 0.39, -sg * wf)]);
-        }
-        // Cadres de débord de table (rep. 25 à 32 et 25A à 32A), en attente dans l'hourdis
-        for (const sg of [-1, 1]) {
-          setTag('poutre', `${sg < 0 ? 'debord-g' : 'debord-d'}:${Z}`, sc);
-          poly('poutres', 10, [P(x, 1.905, sg * 0.42), P(x, 1.905, sg * 0.75), P(x, 2.16, sg * 0.75), P(x, 2.16, sg * 0.42)], true);
-        }
-        // Armature transversale de table (rep. 33 à 40), relevée au droit des bossages en zones B, D, F
-        setTag('poutre', `table:${Z}`, sc);
-        {
-          const top = peak(Z) ? [P(x, 1.965, -0.35), P(x, 2.15, 0), P(x, 1.965, 0.35)] : [];
-          poly('poutres', 10, [P(x, 1.915, -0.085), P(x, 1.915, -0.735), P(x, 1.965, -0.735), ...top, P(x, 1.965, 0.735), P(x, 1.915, 0.735), P(x, 1.915, 0.085)]);
-        }
-      }
-      // Armatures longitudinales
-      const L = 19.05;
-      setTag('poutre', 'filant-talon16', sc);    // rep. 42a, 42b, 43 : 5 HA16 en fond de talon
-      for (const t of [-0.32, -0.16, 0, 0.16, 0.32]) bar('poutres', 16, P(-L, 0.06, t), P(L, 0.06, t));
-      setTag('poutre', 'filant-talon10', sc);    // rep. 44, 45 : 4 HA10 sur les faces du gousset inférieur
-      for (const sg of [-1, 1]) for (const f of [0.2, 0.45]) bar('poutres', 10, P(-L, 0.205 + TD[1] * f + 0.012, sg * (0.355 + TD[0] * f + 0.012)), P(L, 0.205 + TD[1] * f + 0.012, sg * (0.355 + TD[0] * f + 0.012)));
-      setTag('poutre', 'peau', sc);               // rep. 46 à 48 : 8 HA10 par face, suivant l'élargissement de l'âme
-      const XS = [-L, -18, -9, 9, 18, L];
-      for (let i = 0; i < 8; i++) {
-        const y = 0.78 + i * 0.12;
-        for (const sg of [-1, 1]) for (let q = 0; q < XS.length - 1; q++) bar('poutres', 10, P(XS[q], y, sg * (webHalf(Math.abs(XS[q])) - 0.045)), P(XS[q + 1], y, sg * (webHalf(Math.abs(XS[q + 1])) - 0.045)));
-      }
-      setTag('poutre', 'table-long', sc);         // rep. 49 à 53 : armatures longitudinales de la table
-      for (let i = 0; i < 24; i++) { const t = -0.72 + i * (1.44 / 23); bar('poutres', 10, P(-L, 1.94, t), P(L, 1.94, t)); }
-    });
-    // Entretoises : 0,40 m centrées sur l'axe d'appui
-    for (const c of [a, b]) {
-      const z = ZLR(c), topF = (t) => slabBotDz(t) - 0.06, botF = (t) => slabBotDz(t) - 1.4, sc = `S${k}`;
-      setTag('entretoises', 'ent-filant', sc);
-      for (const ds of [-0.14, 0.14]) {
-        poly('entretoises', 25, [W(c + ds, z + topF(6.4), -6.4), W(c + ds, z + topF(0), 0), W(c + ds, z + topF(6.4), 6.4)]);
-        poly('entretoises', 25, [-6.4, -3.1, 0, 3.1, 6.4].map((t) => W(c + ds, z + botF(Math.abs(t) > 6 ? 6.2 : t), t)));
-      }
-      setTag('entretoises', 'ent-cadre', sc);
-      for (let j = 0; j < 4; j++) for (let t = TB[j] + 0.3; t <= TB[j + 1] - 0.3 + 1e-6; t += 0.2) {
-        const zb = z + lerp(botF(TB[j]), botF(TB[j + 1]), (t - TB[j]) / 3.1) - 0.02, zt = z + slabBotDz(t) - 0.04;
-        poly('entretoises', 10, [W(c - 0.16, zb, t), W(c + 0.16, zb, t), W(c + 0.16, zt, t), W(c - 0.16, zt, t)], true);
-      }
-    }
-  });
-  // Prédalles : armatures et connecteurs en boucle
-  for (const pd of predalleLayout()) {
-    const [nT, nA, nQ] = PD_BARS[pd.ty], tc = pd.tc, zb = (s, t) => predTop(s, t) - 0.06;
-    setTag('predalles', `${pd.m}:${pd.ty}:trans`, pd.sc);
-    for (let i = 0; i < nT; i++) { const s = pd.s0 + (i + 0.5) * pd.len / nT; bar('predalles', 10, W(s, zb(s, tc - 0.77) + 0.022, tc - 0.77), W(s, zb(s, tc + 0.77) + 0.022, tc + 0.77)); }
-    setTag('predalles', `${pd.m}:${pd.ty}:long`, pd.sc);
-    for (let i = 0; i < 10; i++) { const t = tc - 0.675 + i * 0.15; bar('predalles', 10, W(pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t), W(pd.s0 + pd.len - 0.03, zb(pd.s0 + pd.len, t) + 0.034, t)); }
-    setTag('predalles', `${pd.m}:${pd.ty}:boucle`, pd.sc);
-    for (let i = 0; i < nA; i++) for (let q = 0; q < nQ; q++) { const s = pd.s0 + (i + 0.5) * pd.len / nA, t = tc - 0.7 + q * (1.4 / (nQ - 1)); hoop(HOOPS.loops, W(s, zb(s, t) + 0.02, t)); }
+const ZNP = ['0', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const zoneIdx = (ax) => ZONES_P.findIndex(([lim]) => ax < lim - 1e-6);
+const COURS = (() => { const xs = []; for (let k = 0; k < 17; k++) xs.push(0.15 + k * 0.3); for (let k = 0; k < 139; k++) xs.push(Math.round((5.15 + k * 0.1) * 100) / 100); return xs; })();
+function poutreExact(k, j) {
+  const E = 'poutre', [a, b] = SPANS[k], sm = (a + b) / 2, tb = TB[j], sc = `S${k}B${j}`;
+  const P = (x, y, t) => { const s = sm + x; return W(s, beamBot(s, tb) + y, tb + t); };
+  const fam = 'poutres';
+  const sec = (rep, x, mapUV) => { const { sh, d } = R_(E, 0, rep, sc); poly(fam, d, sh.map(([u, v]) => { const [t, y] = mapUV(u, v); return P(x, y, t); })); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); };
+  const lon = (rep, x0, dir, y, t, how) => { const { sh, d } = R_(E, 0, rep, sc, how); poly(fam, d, sh.map(([u, v]) => P(x0 + dir * u, y + v, t))); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); };
+  for (const xa of COURS) for (const sg of [-1, 1]) {
+    const x = sg * xa, zi = zoneIdx(xa), Z = ZNP[zi], wf = webHalf(xa) - 0.035;
+    sec(String(1 + zi), x + 0.025, (u, v) => [u, 0.045 + v]);                                  // cadre de talon
+    { const h = FAC.poutre[0][9 + zi]()[3][1], y0 = 2.19 - h;                                  // 2 étriers d'âme
+      sec(String(9 + zi), x, (u, v) => [-wf + u, y0 + v]); sec(String(9 + zi), x + 0.012, (u, v) => [wf - u, y0 + v]); }
+    { const sh = FAC.poutre[0][17 + zi](), a0 = sh[1][0], dx = sh[2][0] - a0, u0 = wf - a0 - dx;   // 2 épingles de gousset croisées
+      sec(String(17 + zi), x - 0.025, (u, v) => [u0 + u, 1.93 + v]); sec(String(17 + zi), x - 0.037, (u, v) => [-(u0 + u), 1.93 + v]); }
+    sec(String(25 + zi), x, (u, v) => [-0.75 + u, 1.905 + v]);                                // débords de table
+    sec(`${25 + zi}A`, x, (u, v) => [0.75 - u, 1.905 + v]);
+    { const sh = FAC.poutre[0][33 + zi](), L = sh[sh.length - 1][0];                          // armature transversale de table
+      sec(String(33 + zi), x + 0.03, (u, v) => [-L / 2 + u, 1.915 + v]); }
   }
-  // Hourdis : 2 nappes au-dessus des prédalles
-  const layersT = [(t) => slabTopDz(t) - 0.04, (t) => slabBotDz(t) + 0.035];
-  const layersL = [(t) => slabTopDz(t) - 0.06, (t) => slabBotDz(t) + 0.05];
-  PIECES.forEach(([s1, s2, n]) => {
-    const m = n === 1 ? 'm3' : 'm2';
-    for (let s = s1 + 0.05; s <= s2 - 0.05 + 1e-6; s += 0.1) {
-      setTag('hourdis', `${m}:trans`, `S${spanAt(s)}`);
-      const z = ZLR(s); for (const f of layersT) poly('hourdis', 16, [W(s, z + f(6.86), -6.86), W(s, z + f(0), 0), W(s, z + f(6.86), 6.86)]);
-    }
-    setTag('hourdis', `${m}:long`, `S${spanAt((s1 + s2) / 2)}`);
-    for (let t = -6.82; t <= 6.82 + 1e-6; t += 0.15) for (const f of layersL) bar('hourdis', 14, W(s1 + 0.05, ZLR(s1 + 0.05) + f(t), t), W(s2 - 0.05, ZLR(s2 - 0.05) + f(t), t));
+  // étriers d'extrémité 16A (2 cours par about)
+  for (const sg of [-1, 1]) for (const xa of [18.99, 19.03]) { const wf = webHalf(18.9) - 0.035, h = 1.94; sec('16A', sg * xa, (u, v) => [-wf + u, 2.19 - h + v]); sec('16A', sg * xa + 0.012, (u, v) => [wf - u, 2.19 - h + v]); }
+  // filants
+  const L = 19.05;
+  for (const t of [-0.32, -0.16, 0, 0.16, 0.32]) {                                           // 5 HA16 en fond de talon
+    lon('42b', -L, 1, 0.06, t); lon('42a', -17.5, 1, 0.06, t + 0.02); lon('43', -6.0, 1, 0.06, t); lon('42a', 5.5, 1, 0.06, t + 0.02); lon('42b', L, -1, 0.06, t);
+  }
+  const TD = [-0.548, 0.837];
+  const lanes44 = [];
+  for (const s2 of [-1, 1]) { for (const f of [0.2, 0.45]) lanes44.push([0.205 + TD[1] * f + 0.012, s2 * (0.355 + TD[0] * f + 0.012)]); for (const y of [0.08, 0.15]) lanes44.push([y, s2 * 0.355]); }
+  for (const [y, t] of lanes44) { lon('45', -L, 1, y, t); for (const x0 of [-16.0, -4.3, 7.4]) lon('44', x0, 1, y, t); }
+  const Xp = (x) => webHalf(Math.abs(x)) - 0.045;
+  for (let i = 0; i < 8; i++) for (const s2 of [-1, 1]) {                                     // aciers de peau 8 HA10 par face
+    const y = 0.78 + i * 0.12, segs = [['46', -L, 1], ['47', -8.6, 1], ['48', 2.8, 1], ['46', L, -1]];
+    for (const [rep, x0, dir] of segs) { const { sh, d } = R_(E, 0, rep, sc); const pts = sh.map(([u, v]) => { const x = x0 + dir * u; return P(x, y + v, s2 * Xp(x)); }); poly(fam, d, pts); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); }
+  }
+  // table de compression : 49 à 53 (lignes longitudinales)
+  const tl = spread(-0.72, 0.72, 29);
+  for (let i = 0; i < 5; i++) { const t = tl[12 + i]; lon('49a', -L, 1, 1.94, t); lon('49b', -7.5, 1, 1.94, t); for (const x0 of [-1.2, 1.0, 4.5, 6.8]) lon('50', x0, 1, 1.94, t); lon('51', 9.8, 1, 1.94, t); lon('51', 13.5, 1, 1.94, t); }
+  const rest = [...tl.slice(0, 12), ...tl.slice(17)];
+  rest.forEach((t, i) => {
+    if (i < 18) { lon('52a', -L, 1, 1.97, t); lon('52a', L, -1, 1.97, t); if (i < 6) { lon('52b', -7.2, 1, 1.97, t); lon('52b', 3.9, 1, 1.97, t); } }
+    else if (i < 24) { lon('53a', -L, 1, 1.91, t); lon('53a', -7.1, 1, 1.91, t); lon('53a', 4.9, 1, 1.91, t); if (i < 20) { lon('53b', -7.6, 1, 1.94, t); lon('53b', 4.3, 1, 1.94, t); lon('53b', 15.7, 1, 1.94, t); } }
   });
+  // abouts : ancrages des câbles 1 à 5 (cadres 56, frettes 57, armatures 58 à 62, 63, frettes d'appui 65, 66)
+  const YA = [0.248, 0.655, 1.061, 1.468, 1.874];
+  for (const sg of [-1, 1]) {
+    const xe = sg * 19.0;
+    YA.forEach((ya, c) => {
+      for (let q = 0; q < 8; q++) sec('56', xe - sg * (0.1 + q * 0.08), (u, v) => [-0.12 + u, ya - 0.155 + v]);
+      for (let q = 0; q < 2; q++) { const { sh, d } = R_(E, 0, '57', sc); const x = xe - sg * (0.06 + q * 0.12); poly(fam, d, sh.map(([u, v]) => (q ? P(x, ya - 0.14 + v, -0.14 + u) : P(x, ya - 0.14 + u, -0.14 + v)))); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); }
+      const rep = String(62 - c);
+      for (let q = 0; q < 6; q++) { const { sh, d } = R_(E, 0, rep, sc); const t = -0.15 + q * 0.06; poly(fam, d, sh.map(([u, v]) => P(xe - sg * u, ya - 0.1 + v * 0.4, t))); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); }
+    });
+    for (let q = 0; q < 8; q++) { const { sh, d } = R_(E, 0, '63', sc); const t = [-0.17, -0.11, 0.11, 0.17][q % 4] + (q >= 4 ? 0.03 : 0); poly(fam, d, sh.map(([u, v]) => P(xe - sg * v, 0.06 + u, t))); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); }
+    for (const rep of ['65', '66']) { const { sh, d } = R_(E, 0, rep, sc); const x = sg * (18.5 + (rep === '66' ? 0.12 : 0)); poly(fam, d, sh.map(([u, v]) => P(x - sg * v * 0.2, 0.08 + v * 0.1, -0.2 + u))); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); }
+  }
+  // encoches des câbles 6, 7 et 8 : 54, 55 (4 par encoche), frettes 57A (2), aciers d'entraînement 64a / 64b
+  for (const xa of [15.408, 12.067, 8.725]) for (const sg of [-1, 1]) {
+    const x = sg * xa;
+    for (let q = 0; q < 4; q++) { lon('54', x - sg * 0.3, -sg, 1.6, -0.12 + q * 0.08); lon('55', x + sg * 0.2, sg, 1.7, -0.1 + q * 0.07); }
+    for (let q = 0; q < 8; q++) sec('56', x - sg * (0.15 + q * 0.08), (u, v) => [-0.12 + u, 1.7 + v]);
+    for (let q = 0; q < 2; q++) { const { sh, d } = R_(E, 0, '57A', sc); const xx = x - sg * (0.1 + q * 0.14); poly(fam, d, sh.map(([u, v]) => P(xx, 1.85 + v, -0.12 + u))); TAGS[CUR].n++; TAGS[CUR].L += shapeLen(sh); }
+  }
+  for (const sg of [-1, 1]) for (const t of [-0.3, -0.1, 0.1, 0.3]) { lon('64a', sg * 19.0, -sg, 2.02, t); lon('64b', sg * 7.6, -sg, 2.02, t); }
 }
+
+/* ---------- Entretoises (PE-15) ---------- */
+const ENT_A = [[0, 0], [2, 1], [3, 0], [4, 1]], ENT_B = [[0, 1], [1, 0], [1, 1], [2, 0], [3, 1], [4, 0]];
+function entretoiseExact(k, end, ti) {
+  const E = 'entretoises', c = SPANS[k][end], sc = `S${k}${end ? 'b' : 'a'}`;
+  const zt = (t) => ZLR(c) + slabBotDz(t) - 0.04, zb = (t) => ZLR(c) + slabBotDz(t) - 1.42;
+  const Ur = nrm([0, 0.025, 1]), Vr = nrm([0, -1, 0.025]), Ul = nrm([0, 0.025, -1]), Vl = nrm([0, -1, -0.025]), Vup = nrm([0, 1, -0.025]), VupL = nrm([0, 1, 0.025]);
+  const ds4 = spread(-0.14, 0.14, 4), lv7 = (t) => spread(zb(t) + 0.15, zt(t) - 0.15, 7);
+  const bays = []; [3, 2, 2, 3].forEach((n, j) => { const a = TB[j] + 0.85, b = TB[j + 1] - 0.85; spread(a, b, n).forEach((t) => bays.push(t)); });
+  const amo = [TB[0], TB[1], TB[3], TB[4]], amoPos = amo.flatMap((t) => spread(t - 0.7, t + 0.7, 8));
+  const R = ti === 0
+    ? { top: '3', topE: '4', bot: '1', botE: ['2'], side: '5', sideE: '6', u: '7', st: '8', stH: '9', am: '10', amH: '11', ep: '12', epA: '13', jack: '14', jack1: '15', dx: '16' }
+    : { topC: '20', topE2: '19', bot: '17', botA: '17A', botE: ['18', '18A', '18A bis'], side: '21', sideE: '22', u: '23', st: '24', stH: '25', am: '26', amH: '27', ep: '28', epA: '29', jack: '30', dx: '31' };
+  if (ti === 0) {
+    lay(E, ti, R.top, sc, 4, (i) => [[c + ds4[i], zt(6.9), -6.9], Ur, Vr]);
+    lay(E, ti, R.topE, sc, 4, (i) => [[c + ds4[i], zt(6.9), 6.9], Ul, Vl]);
+    lay(E, ti, R.bot, sc, 12, (i) => { const tb = TB[1 + (i % 3)], d = ds4[Math.floor(i / 3)]; return [[c + d, zb(tb - 2.05), tb - 2.05], Ur, Vup]; });
+    lay(E, ti, R.botE[0], sc, 8, (i) => { const e = i < 4 ? -1 : 1; return [[c + ds4[i % 4], zb(6.9), e * 6.9], e < 0 ? Ur : Ul, e < 0 ? Vup : VupL]; });
+  } else {
+    lay(E, ti, R.topC, sc, 12, (i) => { const tb = TB[1 + (i % 3)], d = ds4[Math.floor(i / 3)]; return [[c + d, zt(tb - 2.05), tb - 2.05], Ur, Vr]; });
+    lay(E, ti, R.topE2, sc, 8, (i) => { const e = i < 4 ? -1 : 1; return [[c + ds4[i % 4], zt(6.9), e * 6.9], e < 0 ? Ur : Ul, e < 0 ? Vr : Vl]; });
+    const d3 = spread(-0.12, 0.12, 3);
+    lay(E, ti, R.bot, sc, 6, (i) => { const tb = TB[1 + (i % 3)]; return [[c + d3[i < 3 ? 0 : 2], zb(tb - 2.07), tb - 2.07], Ur, Vup]; });
+    lay(E, ti, R.botA, sc, 3, (i) => { const tb = TB[1 + i]; return [[c + d3[1], zb(tb - 2.05), tb - 2.05], Ur, Vup]; });
+    R.botE.forEach((rep, q) => lay(E, ti, rep, sc, 4, (i) => { const e = i < 2 ? -1 : 1; return [[c - 0.14 + q * 0.1 + (i % 2) * 0.05, zb(6.9) + q * 0.03, e * 6.9], e < 0 ? Ur : Ul, e < 0 ? Vup : VupL]; }));
+  }
+  // faces latérales : pièces sur appuis (3 par face), en travée (2 par face), U d'extrémité
+  lay(E, ti, R.side, sc, 42, (i) => { const lvl = i % 7, f = Math.floor(i / 7) % 2 ? 1 : -1, tb = TB[1 + Math.floor(i / 14)]; return [[c + f * 0.17, lv7(tb)[lvl], tb - 1.8], Ur, AX.s]; });
+  lay(E, ti, R.sideE, sc, 28, (i) => { const lvl = i % 7, f = Math.floor(i / 7) % 2 ? 1 : -1, e = Math.floor(i / 14) ? 1 : -1, t0 = e * 6.85; return [[c + f * 0.17, lv7(t0)[lvl], t0], e < 0 ? AX.t : AX.mt, AX.s]; });
+  lay(E, ti, R.u, sc, 14, (i) => { const lvl = i % 7, e = Math.floor(i / 7) ? 1 : -1; return [[c - 0.16, lv7(6.9)[lvl], e * 6.92], AX.s, e < 0 ? AX.t : AX.mt]; });
+  // étriers et cadres
+  const st = (rep, n, pos, shapeOf, how) => lay(E, ti, rep, sc, n, (i) => { const t = pos[i % pos.length] + (i >= pos.length ? 0.03 : 0); return [[c - 0.17, zb(t) - 0.02, t], AX.s, AX.z]; }, how);
+  st(R.st, cnt(E, ti, R.st), bays);
+  lay(E, ti, R.stH, sc, cnt(E, ti, R.stH), (i) => { const t = bays[i % 10]; return [[c - 0.075, zb(t) + 0.02, t + 0.05], AX.z, AX.s]; });
+  st(R.am, cnt(E, ti, R.am), amoPos, null, 'interprete');
+  lay(E, ti, R.amH, sc, cnt(E, ti, R.amH), (i) => { const t = amoPos[i % 32]; return [[c - 0.075, zb(t) + 0.02, t + 0.05], AX.z, AX.s]; }, 'interprete');
+  lay(E, ti, R.ep, sc, 70, (i) => { const t = bays[i % 10] - 0.04, z = lv7(t)[Math.floor(i / 10)]; return [[c - 0.17, z, t], AX.s, AX.t]; });
+  lay(E, ti, R.epA, sc, 224, (i) => { const t = amoPos[i % 32] - 0.04, z = lv7(t)[Math.floor(i / 32)]; return [[c - 0.17, z, t], AX.s, AX.t]; }, 'interprete');
+  // cadres des zones de vérinage (4 par poutre) et frettes
+  if (ti === 0) {
+    lay(E, ti, R.jack, sc, 16, (i) => { const tb = [TB[0], TB[1], TB[3], TB[4]][i % 4], q = Math.floor(i / 4); return [[c - 0.135 + q * 0.09, zb(tb) + 0.02, tb - 0.96], AX.t, AX.z]; });
+    lay(E, ti, R.jack1, sc, 4, (i) => [[c - 0.135 + i * 0.09, zb(TB[2]) + 0.02, TB[2] - 0.96], AX.t, AX.z]);
+  } else lay(E, ti, R.jack, sc, 20, (i) => { const tb = TB[i % 5], q = Math.floor(i / 5); return [[c - 0.135 + q * 0.09, zb(tb) + 0.02, tb - 0.87], AX.t, AX.z]; });
+  lay(E, ti, R.dx, sc, 8, (i) => { const t = (TB[i % 4] + TB[i % 4 + 1]) / 2 + (i >= 4 ? 0.2 : -0.2); return [[c - 0.15, zb(t) + 0.08, t], AX.s, AX.t]; }, 'interprete');
+}
+
+/* ---------- Hourdis (PE-16) ---------- */
+const MOD = { m3: { ti: 0, spans: [0, 1, 2], s1: -0.6, s2: 114.1, piles: [37.625, 75.875] }, m2: { ti: 1, spans: [3, 4], s1: 114.2, s2: 190.65, piles: [152.425] } };
+function hourdisExact(mk) {
+  const E = 'hourdis', M_ = MOD[mk], ti = M_.ti, sc = mk;
+  const zTop = (s, t) => ZLR(s) + slabTopDz(t), zBot = (s, t) => ZLR(s) + slabBotDz(t);
+  const Ur = nrm([0, 0.025, 1]), Vu = nrm([0, 1, -0.025]), Ul = nrm([0, 0.025, -1]), VuL = nrm([0, 1, 0.025]);
+  // positions transversales e = 0,10 par travée (374 en travée de rive, 366 en travée centrale du module de 3)
+  const pos = []; M_.spans.forEach((k, q) => { const n = mk === 'm3' && q === 1 ? 366 : 374, a = SPANS[k][0] - 0.55 + (k === 0 ? 0 : 0.05); for (let i = 0; i < n; i++) pos.push({ s: a + i * 0.1, k, mid: mk === 'm3' && q === 1 }); });
+  const sel = (f) => pos.filter(f);
+  const putT = (rep, list, side, layer) => lay(E, ti, rep, sc, list.length, (i) => { const s = list[i].s + (side > 0 ? 0.02 : 0); const z = layer === 'top' ? zTop(s, 6.86) - 0.04 : zBot(s, 6.86) + 0.035;
+    return [[s, z, side * 6.86], side < 0 ? Ur : Ul, side < 0 ? Vu : VuL]; });
+  if (mk === 'm3') {
+    putT('13', sel((p) => !p.mid), -1, 'top'); putT('13A', sel((p) => p.mid), -1, 'top');
+    putT('14', sel((p) => !p.mid), 1, 'top'); putT('14A', sel((p) => p.mid), 1, 'top');
+    putT('20', sel((p) => !p.mid), -1, 'bot'); putT('20A', sel((p) => p.mid), -1, 'bot');
+    putT('21', sel((p) => !p.mid), 1, 'bot'); putT('21A', sel((p) => p.mid), 1, 'bot');
+  } else {
+    putT('13', pos, -1, 'top'); putT('13A', pos, 1, 'top');
+    putT('18', pos, -1, 'bot'); putT('18A', pos, 1, 'bot');
+  }
+  // filants longitudinaux HA14 : 93 lignes par nappe
+  const t93 = spread(-6.84, 6.84, 93);
+  const line = (seq, layer) => t93.forEach((t, li) => {
+    const lens = seq.map((r) => nomRow(E, ti, r)?.lu || 12), tot = lens.reduce((a, b) => a + b, 0), ov = (tot - (M_.s2 - M_.s1 - 0.1)) / (seq.length - 1);
+    let s = M_.s1 + 0.05;
+    seq.forEach((rep, q) => { const L = lens[q], z = layer === 'top' ? zTop(s, t) - 0.06 : zBot(s, t) + 0.05;
+      lay(E, ti, rep, sc, 1, () => [[s, z, t + (q % 2) * 0.015], AX.s, AX.z]); s += L - ov; });
+  });
+  if (mk === 'm3') { line(['15b', '15a', '15a', '16a', '15a', '15a', '16a', '15a', '15a', '16a', '16b', '15b'], 'top'); line(['22b', '22a', '22a', '23a', '22a', '22a', '23a', '22a', '22a', '23a', '23b', '22b'], 'bot'); }
+  else { line(['14b', '14a', '14a', '14a', '14a', '14a', '14a', '14b'], 'top'); line(['19b', '19a', '19a', '19a', '19a', '19a', '19a', '19b'], 'bot'); }
+  // chapeaux sur piles (35 lignes e = 0,40, deux nappes, pièces longue + courte)
+  const t35 = spread(-6.8, 6.8, 35);
+  const chap = (repL, repC, off) => { const n = cnt(E, ti, repL), per = M_.piles.length; let i = 0;
+    for (const sp of M_.piles) for (const layer of ['top', 'bot']) for (const t0 of t35) { if (i >= n) break; const t = t0 + off;
+      const z = layer === 'top' ? zTop(sp, t) - 0.09 : zBot(sp, t) + 0.08;
+      lay(E, ti, repL, sc, 1, () => [[sp - 4.95, z, t], AX.s, AX.z]); lay(E, ti, repC, sc, 1, () => [[sp + 4.95 - 2.95, z + 0.015, t], AX.s, AX.z]); i++; } };
+  if (mk === 'm3') { chap('17', '18', 0); chap('26', '27', 0.2); } else { chap('15', '16', 0); chap('22', '23', 0.2); }
+  // aciers de continuité sur piles (93 lignes)
+  { const rep = mk === 'm3' ? '24' : '20', n = cnt(E, ti, rep); let i = 0;
+    for (const sp of M_.piles) for (const layer of mk === 'm3' ? ['bot'] : ['top', 'bot']) for (const t of t93) { if (i++ >= n) break; const z = layer === 'top' ? zTop(sp, t) - 0.08 : zBot(sp, t) + 0.065; lay(E, ti, rep, sc, 1, () => [[sp - 1.27, z, t + 0.03], AX.s, AX.z]); } }
+  // U de rive HA14 (une par position et par rive) et filants de rive (3 par rive)
+  const uRep = mk === 'm3' ? [['28', sel((p) => !p.mid)], ['28A', sel((p) => p.mid)]] : [['24', pos]];
+  for (const [rep, list] of uRep) lay(E, ti, rep, sc, list.length * 2, (i) => { const p = list[i >> 1], sg = i % 2 ? 1 : -1; return [[p.s + 0.03, zBot(p.s, 6.88) + 0.04, sg * 6.88], sg > 0 ? AX.mt : AX.t, AX.z]; });
+  { const [ra, rb] = mk === 'm3' ? ['31a', '31b'] : ['27a', '27b'], na = cnt(E, ti, ra) / 6, nb = cnt(E, ti, rb) / 6;
+    for (let li = 0; li < 6; li++) { const sg = li < 3 ? -1 : 1, t = sg * (6.86 - (li % 3) * 0.25); let s = M_.s1 + 0.05; const zz = (x) => zBot(x, t) + 0.06 + (li % 3 === 1 ? 0.06 : 0);
+      for (let q = 0; q < na; q++) { lay(E, ti, ra, sc, 1, () => [[s, zz(s), t], AX.s, AX.z]); s += 12 - 0.3; }
+      for (let q = 0; q < nb; q++) { const L = nomRow(E, ti, rb)?.lu || 10; lay(E, ti, rb, sc, 1, () => [[Math.min(s, M_.s2 - L), zz(s), t], AX.s, AX.z]); } } }
+  // abouts de module : U HA12 (29 / 25), transversales supérieures (19, 19A / 17, 17A) et inférieures (25, 25A / 21, 21A)
+  const ends = [M_.s1 + 0.1, M_.s2 - 1.4];
+  const endPos = ends.flatMap((s0) => steps(s0, 0.1, 14));
+  if (mk === 'm3') {
+    lay(E, ti, '29', sc, 56, (i) => { const p = endPos[(i >> 1) % 28], sg = i % 2 ? 1 : -1; return [[p, zBot(p, 6.88) + 0.06, sg * 6.88], sg > 0 ? AX.mt : AX.t, AX.z]; });
+    lay(E, ti, '19', sc, 28, (i) => [[endPos[i] + 0.04, zTop(endPos[i], 6.86) - 0.05, -6.86], Ur, Vu]);
+    lay(E, ti, '19A', sc, 28, (i) => [[endPos[i] + 0.04, zTop(endPos[i], 6.86) - 0.05, 6.86], Ul, VuL]);
+    lay(E, ti, '25', sc, 28, (i) => [[endPos[i] + 0.04, zBot(endPos[i], 6.86) + 0.05, -6.86], Ur, Vu]);
+    lay(E, ti, '25A', sc, 28, (i) => [[endPos[i] + 0.04, zBot(endPos[i], 6.86) + 0.05, 6.86], Ul, VuL]);
+  } else {
+    lay(E, ti, '25', sc, 28, (i) => { const p = endPos[i], sg = i % 2 ? 1 : -1; return [[p, zBot(p, 6.88) + 0.06, sg * 6.88], sg > 0 ? AX.mt : AX.t, AX.z]; });
+    lay(E, ti, '17', sc, 14, (i) => [[endPos[i] + 0.04, zTop(endPos[i], 6.86) - 0.05, -6.86], Ur, Vu]);
+    lay(E, ti, '17A', sc, 14, (i) => [[endPos[14 + i] + 0.04, zTop(endPos[14 + i], 6.86) - 0.05, 6.86], Ul, VuL]);
+    lay(E, ti, '21', sc, 14, (i) => [[endPos[i] + 0.04, zBot(endPos[i], 6.86) + 0.05, -6.86], Ur, Vu]);
+    lay(E, ti, '21A', sc, 14, (i) => [[endPos[14 + i] + 0.04, zBot(endPos[14 + i], 6.86) + 0.05, 6.86], Ul, VuL]);
+  }
+  // épingles HA10 entre nappes
+  { const rep = mk === 'm3' ? '30' : '26', n = cnt(E, ti, rep), m = n / 2;
+    lay(E, ti, rep, sc, n, (i) => { const s = M_.s1 + 0.15 + (i >> 1) * (M_.s2 - M_.s1 - 0.3) / m, t = i % 2 ? 1.55 : -1.55; return [[s, zBot(s, t) + 0.03, t], AX.z, AX.s]; }); }
+}
+
+/* ---------- Prédalles (PE-16) ---------- */
+function predallesExact() {
+  const E = 'predalles', REPS = { pd1: ['1', '2', '3'], pd091: ['4', '5', '6'], pd066: ['7', '8', '9'], pd043: ['10', '11', '12'] };
+  for (const pd of predalleLayout()) {
+    const ti = pd.m === 'm3' ? 0 : 1, sc = pd.m, [rT, rL, rB] = REPS[pd.ty], [nT, nA, nQ] = PD_BARS[pd.ty], tc = pd.tc, zb = (s, t) => predTop(s, t) - 0.06;
+    lay(E, ti, rT, sc, nT, (i) => { const s = pd.s0 + (i + 0.5) * pd.len / nT; return [[s, zb(s, tc - 0.77) + 0.022, tc - 0.77], nrm([0, -0.025 * Math.sign(tc) * 0, 1]), AX.z]; });
+    lay(E, ti, rL, sc, 10, (i) => { const t = tc - 0.675 + i * 0.15; return [[pd.s0 + 0.03, zb(pd.s0, t) + 0.034, t], AX.s, AX.z, F.L(pd.len - 0.06)]; });
+    R_(E, ti, rB, sc);
+    for (let i = 0; i < nA; i++) for (let q = 0; q < nQ; q++) { const s = pd.s0 + (i + 0.5) * pd.len / nA, t = tc - 0.7 + q * (1.4 / (nQ - 1)); hoop(HOOPS.loops, W(s, zb(s, t) + 0.02, t)); TAGS[CUR].L += 0.64; }
+  }
+}
+
+/* ---------- Corniches (PE-07) : nomenclature pour une face ---------- */
+function cornichesExact() {
+  const E = 'corniches-garde-corps', s1 = -0.6, s2 = 190.65, n = 159, el = (s2 - s1) / n;
+  for (const sg of [1, -1]) {
+    const sc = sg > 0 ? 'aval' : 'amont', zT = (s) => ZLR(s) + 0.125, out = sg * 6.96, inV = sg > 0 ? AX.mt : AX.t, outV = sg > 0 ? AX.t : AX.mt;
+    const elems = Array.from({ length: n }, (_, i) => s1 + i * el);
+    // éléments courants : 8 U longitudinales (e = 0,08) et 6 cadres (e = 0,20)
+    lay(E, 0, '1', sc, cnt(E, 0, '1'), (i) => { const s = elems[Math.floor(i / 8)], z = zT(s) - 0.05 - (i % 8) * 0.08; return [[s + 0.03, z, out], AX.s, inV]; });
+    lay(E, 0, '2', sc, cnt(E, 0, '2'), (i) => { const s = elems[Math.floor(i / 6)] + 0.1 + (i % 6) * 0.2; return [[s, zT(s) - 0.07, sg * (6.96 - 0.73)], outV, AX.z]; });
+    // éléments spéciaux (2 de chaque par face) : 3/4, 5/6, 7/8
+    const spec = [[elems[0], '3', '4'], [elems[n - 1], '5', '6'], [114.15, '7', '8']];
+    for (const [s0, ru, rc] of spec) {
+      lay(E, 0, ru, sc, cnt(E, 0, ru), (i) => { const s = s0 + Math.floor(i / 8) * 0.6, z = zT(s) - 0.05 - (i % 8) * 0.08; return [[s + 0.04, z, out - sg * 0.02], AX.s, inV]; }, 'interprete');
+      lay(E, 0, rc, sc, cnt(E, 0, rc), (i) => { const s = s0 + 0.15 + i * 0.2; return [[s, zT(s) - 0.07, sg * (6.96 - 0.73)], outV, AX.z]; }, 'interprete');
+    }
+    // spirales DX8 d'ancrage du garde-corps et épingles HA8
+    const n9 = cnt(E, 0, '9');
+    lay(E, 0, '9', sc, n9, (i) => { const s = s1 + 0.3 + i * (s2 - s1 - 0.6) / Math.max(1, n9 - 1); return [[s, zT(s) - 0.3, sg * 6.82], AX.s, AX.z]; }, 'interprete');
+    const n10 = cnt(E, 0, '10');
+    lay(E, 0, '10', sc, n10, (i) => { const s = s1 + 0.1 + i * (s2 - s1 - 0.2) / n10; return [[s, zT(s) - 0.35, sg * 6.62], outV, AX.z]; }, 'interprete');
+  }
+}
+
 // Câbles : profils du plan PE-13 (abscisse depuis la mi-travée, hauteur depuis la sous-face de la poutre)
 const CABLES = [
   { n: 1, fam: 1, t0: -0.28, y0: 0.107, xp: 7.78, xe: 18.2, ye: 0.23, ya: 0.248 },
@@ -1463,10 +1901,17 @@ function cablesBuild() {
 const STEEL_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.3 });
 const _col = new THREE.Color();
 let steelBuilt = false;
+window.__steelDbg = () => ({ TAGS, PLACE, facOf, shapeLen });
 function buildSteel() {
-  PILES.forEach(pileCages);
-  CULEES.forEach(culeeCages);
-  deckCages();
+  for (const P of PILES) {
+    let n = 0;
+    for (const ds of [-1.8, 1.8]) for (const dt of [-3.6, 0, 3.6]) pieuExact(P.s < 100 ? 'pieux-p1-p2' : 'pieux-p3-p4', `${P.id}-${++n}`, P.s + ds, dt, P.z3, P.zp);
+    pileExact(P); chevetreExact(P);
+  }
+  for (const C of CULEES) { TB.forEach((t, n) => pieuExact('pieux-culees', `${C.id}-${n + 1}`, C.s, t, C.z2, C.z3)); culeeExact(C); }
+  SPANS.forEach((_, k) => TB.forEach((_, j) => poutreExact(k, j)));
+  ENT_A.forEach(([k, e]) => entretoiseExact(k, e, 0)); ENT_B.forEach(([k, e]) => entretoiseExact(k, e, 1));
+  hourdisExact('m3'); hourdisExact('m2'); predallesExact(); cornichesExact();
   cablesBuild();
   const unit6 = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), unit4 = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
   const up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Mx = new THREE.Matrix4();
@@ -1498,13 +1943,12 @@ function buildSteel() {
       if (lod) LOD.push({ mesh: im, max: lod });
     }
   };
-  hoopSet(new THREE.TorusGeometry(0.52, 0.0115, 5, 30).rotateX(Math.PI / 2), HOOPS.pieux, 20, 'pieux');
-  const ring = (R) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(oblongSamples(R, 0.575, 0.12).map(([a, b]) => new THREE.Vector3(a, 0, b)), true), 96, 0.0069, 4, true);
-  hoopSet(ring(1.135), HOOPS.futO, 12, 'futs');
-  hoopSet(ring(0.815), HOOPS.futI, 12, 'futs');
+  hoopSet(new THREE.TorusGeometry(0.51, 0.0115, 5, 30).rotateX(Math.PI / 2), HOOPS.pieux, 20, 'pieux');
+  hoopSet(new THREE.TorusGeometry(0.45, 0.0145, 5, 30).rotateX(Math.PI / 2), HOOPS.pieuxDX, 25, 'pieux');
   const loop = [[-0.025, 0], [-0.025, 0.12], [-0.018, 0.138], [0, 0.146], [0.018, 0.138], [0.025, 0.12], [0.025, 0]].map(([t, y]) => new THREE.Vector3(0, y, t));
   hoopSet(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop), 10, 0.0055, 3, false), HOOPS.loops, 10, 'predalles', 70);
   steelBuilt = true;
+  if (!$('#drawer').hidden && DR.tab === 'nomen') { const y = $('#dr-body').scrollTop; setTimeout(() => { renderTab(); $('#dr-body').scrollTop = y; markRows(); }, 0); }
 }
 
 /* =====================================================================
@@ -1555,8 +1999,8 @@ function buildAnnotations() {
 const _v = new THREE.Vector3();
 function updateLabels() {
   const w = host.clientWidth, h = host.clientHeight, on = G.annot.visible;
-  for (const L of LABELS) {
-    if (!on) { if (!L.el.hidden) L.el.hidden = true; continue; }
+  for (const L of LABELS.concat(CT.labels)) {
+    if (!on && !L.sel) { if (!L.el.hidden) L.el.hidden = true; continue; }
     let vis = camera.position.distanceTo(L.pos) < L.max && renderer.clippingPlanes.every((pl) => pl.distanceToPoint(L.pos) >= 0);
     if (vis) { _v.copy(L.pos).project(camera); vis = _v.z > -1 && _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
     if (L.el.hidden === vis) L.el.hidden = !vis;
@@ -1594,6 +2038,7 @@ async function setMode(m) {
   sun.castShadow = m !== 'ferraillage';
   if (ROCK_MAT) { ROCK_MAT.transparent = m === 'ferraillage'; ROCK_MAT.opacity = m === 'ferraillage' ? 0.22 : 1; ROCK_MAT.depthWrite = m !== 'ferraillage'; ROCK_MAT.needsUpdate = true; }
   $('#mode-note').innerHTML = MODE_NOTES[m];
+  if (m === 'coffrage' && !$('#drawer').hidden && DR.info) showCotes(DR.info); else if (m !== 'coffrage') clearCotes();
   applyCut();
   changed();
 }
@@ -1757,9 +2202,11 @@ function openDrawer(o) {
   document.querySelectorAll('.el-item').forEach((b) => b.setAttribute('aria-current', String(b.dataset.el === DR.el)));
   renderTab();
   updateViewOffset();
+  showCotes(DR.info);
 }
 function closeDrawer() {
   clearRep();
+  clearCotes();
   $('#drawer').hidden = true;
   $('#drawer').classList.remove('peek');
   updateViewOffset();
@@ -1778,6 +2225,9 @@ function ficheHTML(E) {
   if (E && !DR.info) h += `<p class="dr-desc">${esc(E.desc)}</p>`;
   const rows = [...(DR.info?.rows || []), ...(E && !DR.info ? E.facts : [])];
   if (rows.length) h += `<dl class="kv">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  const cts = DR.info ? cotesOf(DR.info) : [];
+  if (cts.length) h += `<p class="dr-sub first">Cotations de coffrage <small>${mode === 'coffrage' ? 'affichées en rouge dans la maquette' : 'passer en mode Coffrage pour les voir dans la maquette'}</small></p><div class="cotes">${cts.map((c) => `<span>${esc(c.txt)}</span>`).join('')}</div>`
+    + (mode !== 'coffrage' ? '<div class="dr-links" style="margin-top:8px"><button type="button" class="btn" data-go-mode="coffrage">Voir les cotes en mode Coffrage</button></div>' : '');
   if (!E) return h + (DOSSIER ? '' : '<p class="note">Le dossier des éléments (elements/data.js) n\'est pas chargé.</p>');
   if (DR.info) h += `<p class="dr-sub">Élément du dossier</p><p class="dr-desc"><b>${esc(E.name)}</b>. ${esc(E.desc)}</p>`;
   const nn = nRows(E);
@@ -1798,7 +2248,7 @@ function sprHTML(E, r, maxW = 118, maxH = 50) {
   return `<span class="spr" style="width:${(w * k).toFixed(1)}px;height:${(h * k).toFixed(1)}px;background-image:url('${E.sprite.src}');background-size:${(E.sprite.w * k).toFixed(2)}px ${(E.sprite.h * k).toFixed(2)}px;background-position:${(-x * k).toFixed(2)}px ${(-y * k).toFixed(2)}px"></span>`;
 }
 function nomenHTML(E) {
-  let h = '<div class="nm-filter"><input id="nm-q" type="search" placeholder="Filtrer : repère, diamètre (HA20) ou zone" aria-label="Filtrer la nomenclature" autocomplete="off"><button type="button" class="btn" id="nm-clear">Tout afficher</button></div>';
+  let h = verifSummary(E) + '<div class="nm-filter"><input id="nm-q" type="search" placeholder="Filtrer : repère, diamètre (HA20) ou zone" aria-label="Filtrer la nomenclature" autocomplete="off"><button type="button" class="btn" id="nm-clear">Tout afficher</button></div>';
   E.nomenclatures.forEach((nm, ti) => {
     h += `<section class="nm"><h4>${esc(nm.title)}</h4><p class="note">Plan ${esc(nm.plan)}${nm.note ? ` · ${esc(nm.note)}` : ''}</p>`;
     if (nm.kind === 'cables') {
@@ -1809,16 +2259,16 @@ function nomenHTML(E) {
         + `<p class="check">Masse calculée avec 7 850 kg/m³ sur la section nominale des câbles. Pour 25 poutres : ${fr(K * 25 / 1000, 1)} t, <b>cohérent avec l'avant-métré (58 730 kg)</b>.</p>`;
     } else {
       const L = nm.rows.reduce((a, r) => a + (r.lt || 0), 0);
-      h += '<div class="tw"><table class="nt"><thead><tr><th>Rep.</th><th>Ø</th><th>Façonnage</th><th>Nombre</th><th>L. unit. (m)</th><th>L. totale (m)</th><th>Masse (kg)</th></tr></thead><tbody>';
+      h += '<div class="tw"><table class="nt"><thead><tr><th>Rep.</th><th>Ø</th><th>Façonnage</th><th>Nombre</th><th>Maquette 3D</th><th>L. unit. (m)</th><th>L. totale (m)</th><th>Masse (kg)</th></tr></thead><tbody>';
       let zone = null;
       nm.rows.forEach((r, ri) => {
-        if (nm.zoned && r.zone !== zone) { zone = r.zone; h += `<tr class="zone"><td colspan="7">${esc(zone)}</td></tr>`; }
+        if (nm.zoned && r.zone !== zone) { zone = r.zone; h += `<tr class="zone"><td colspan="8">${esc(zone)}</td></tr>`; }
         const q = `${r.rep} ${r.t}${r.d} ${r.zone || ''} ${r.des || ''}`.toUpperCase();
         h += `<tr data-q="${esc(q)}" data-ti="${ti}" data-ri="${ri}"><td class="rep">${esc(r.rep)}<button type="button" class="r3d" data-t="${ti}" data-r="${ri}" aria-label="Voir le repère ${esc(r.rep)} en 3D">3D</button>${r.des ? `<span class="des">${esc(r.des)}</span>` : ''}</td><td>${r.t}${r.d}</td>`
           + `<td>${r.sp && E.sprite ? `<button type="button" class="fac" data-t="${ti}" data-r="${ri}" aria-label="Agrandir le croquis du repère ${esc(r.rep)}">${sprHTML(E, r)}</button>` : ''}</td>`
-          + `<td class="n">${nf(r.pe, 0)} × ${nf(r.el, 0)}<small>= ${nf(r.tot, 0)}${r.esp ? ` · e ${nf(r.esp)}` : ''}</small>${r.man ? `<small>mandrin ${nf(r.man, 0)} cm</small>` : ''}</td><td class="n">${nf(r.lu)}${r.star ? '*' : ''}</td><td class="n"><b>${nf(r.lt)}</b></td><td class="n">${nf(r.kg, 1)}</td></tr>`;
+          + `<td class="n">${nf(r.pe, 0)} × ${nf(r.el, 0)}<small>= ${nf(r.tot, 0)}${r.esp ? ` · e ${nf(r.esp)}` : ''}</small>${r.man ? `<small>mandrin ${nf(r.man, 0)} cm</small>` : ''}</td>${verifCell(E, ti, r)}<td class="n">${nf(r.lu)}${r.star ? '*' : ''}</td><td class="n"><b>${nf(r.lt)}</b></td><td class="n">${nf(r.kg, 1)}</td></tr>`;
       });
-      h += `</tbody><tfoot><tr><td colspan="5">Total du tableau</td><td class="n">${fr(L)}</td><td class="n">${fr(nm.total_kg, 1)}</td></tr></tfoot></table></div>`;
+      h += `</tbody><tfoot><tr><td colspan="6">Total du tableau</td><td class="n">${fr(L)}</td><td class="n">${fr(nm.total_kg, 1)}</td></tr></tfoot></table></div>`;
       h += `<div class="recap">${nm.recap.map((x) => `<span>${x.d} · ${fr(x.L)} m · ${fr(x.kg, 1)} kg</span>`).join('')}</div>`;
       if (nm.mass_plan) {
         const ok = Math.abs(nm.total_kg - nm.mass_plan) <= Math.max(2, nm.mass_plan * 0.002);
@@ -1867,6 +2317,7 @@ function showLx() {
   v.style.backgroundPosition = `${-(it.x || 0)}px ${-(it.y || 0)}px`;
   v.style.backgroundSize = it.bw ? `${it.bw}px ${it.bh}px` : 'auto';
   v.setAttribute('aria-label', it.title);
+  if (it.fac) facShow(it.fac); else facHide();
   fitLx();
 }
 function fitLx() {
@@ -1917,6 +2368,9 @@ $('#dr-body').addEventListener('click', (e) => {
   const E = ELS[DR.el];
   const go = e.target.closest('[data-go]');
   if (go) { DR.tab = go.dataset.go; renderTab(); return; }
+  const gm = e.target.closest('[data-go-mode]');
+  if (gm) { setMode(gm.dataset.goMode).then(() => renderTab()); return; }
+  if (e.target.id === 'vf-run') { (async () => { setLoading('Génération du ferraillage et contrôle…'); await tick(); if (!steelBuilt) buildSteel(); setLoading(null); renderTab(); })(); return; }
   const c3b = e.target.closest('[data-c3]');
   if (c3b && E) { enterCoupe(E.id, +c3b.dataset.c3); return; }
   const r3 = e.target.closest('.r3d');
@@ -1927,7 +2381,8 @@ $('#dr-body').addEventListener('click', (e) => {
   if (fc && E) {
     const nm = E.nomenclatures[+fc.dataset.t], rows = nm.rows.filter((r) => r.sp);
     const items = rows.map((r) => ({ src: E.sprite.src, x: r.sp[0], y: r.sp[1], w: r.sp[2], h: r.sp[3], bw: E.sprite.w, bh: E.sprite.h,
-      title: `Repère ${r.rep} · ${r.t}${r.d}${r.des ? ` · ${r.des}` : ''} · ${nf(r.tot, 0)} barres de ${nf(r.lu)} m`, plan: `Plan ${nm.plan}`, kind: 'Croquis de façonnage' }));
+      title: `Repère ${r.rep} · ${r.t}${r.d}${r.des ? ` · ${r.des}` : ''} · ${nf(r.tot, 0)} barres de ${nf(r.lu)} m`, plan: `Plan ${nm.plan}`, kind: 'Croquis du plan et façonnage 3D',
+      fac: { el: E.id, ti: +fc.dataset.t, rep: r.rep, d: r.d, t: r.t, lu: r.lu, star: r.star } }));
     openLightbox(items, rows.indexOf(nm.rows[+fc.dataset.r]));
     return;
   }
@@ -1980,7 +2435,7 @@ function steelInfo(sd) {
   const what = sd.d === 60 ? 'tube d\'auscultation Ø50/60' : sd.d === 114 ? 'tube de carottage Ø102/114' : `HA${sd.d}`;
   return { k: 'Armatures', t: `Ferraillage — ${F.label}`, rows: [['Barre pointée', what], ['Famille', F.note], ['Nuance', 'Fe E500 (HA), enrobage 3 à 7 cm']], plans: F.plans };
 }
-const FAM_EL = { semelles: 'pile-fut-semelle', futs: 'pile-fut-semelle', chevetres: 'pile-chevetre', culees: 'culee', poutres: 'poutre', cables: 'precontrainte', hourdis: 'hourdis', predalles: 'predalles', entretoises: 'entretoises' };
+const FAM_EL = { semelles: 'pile-fut-semelle', futs: 'pile-fut-semelle', chevetres: 'pile-chevetre', culees: 'culee', poutres: 'poutre', cables: 'precontrainte', hourdis: 'hourdis', predalles: 'predalles', entretoises: 'entretoises', corniches: 'corniches-garde-corps', pieux: 'pieux-culees' };
 function pick(e) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -2200,52 +2655,11 @@ async function exitCoupe() {
 }
 
 /* ---------- Nomenclature en 3D ---------- */
-const ZN = ['0', 'A', 'B', 'C', 'D', 'E', 'F', 'G'];
 function rowMatch(E, ti, r) {
-  const id = E.id, n = parseInt(r.rep, 10);
-  if (id === 'precontrainte') return { el: id, grps: [`cable:${r.n}`] };
-  if (r.t === 'DX') return null;
-  if (id === 'poutre') {
-    if (n >= 1 && n <= 8) return { el: id, grps: [`talon:${ZN[n - 1]}`] };
-    if (n >= 9 && n <= 16) return { el: id, grps: [`etrier:${ZN[n - 9]}`], note: r.rep === '16A' ? "Dans la maquette, le repère 16A d'extrémité est confondu avec les étriers de la zone G." : '' };
-    if (n >= 17 && n <= 24) return { el: id, grps: [`gousset:${ZN[n - 17]}`] };
-    if (n >= 25 && n <= 32) return { el: id, grps: [`${/A$/.test(r.rep) ? 'debord-d' : 'debord-g'}:${ZN[n - 25]}`] };
-    if (n >= 33 && n <= 40) return { el: id, grps: [`table:${ZN[n - 33]}`] };
-    if (n === 42 || n === 43) return { el: id, grps: ['filant-talon16'], note: 'Les 5 HA16 du fond de talon sont modélisés continus : 42a, 42b et 43 sont représentés ensemble.' };
-    if (n === 44 || n === 45) return { el: id, grps: ['filant-talon10'], note: 'Les 4 HA10 des faces du gousset inférieur sont modélisés continus : 44 et 45 sont représentés ensemble.' };
-    if (n >= 46 && n <= 48) return { el: id, grps: ['peau'], note: 'Les aciers de peau sont modélisés continus : 46, 47 et 48 sont représentés ensemble.' };
-    if (n >= 49 && n <= 53) return { el: id, grps: ['table-long'], note: 'Les armatures longitudinales de la table (49 à 53) sont représentées ensemble.' };
-    return null;
-  }
-  if (id.startsWith('pieux')) {
-    if (r.d === 20 && n >= 1 && n <= 3) return { el: id, grps: [`cerce-${n}`] };
-    if (r.d === 25) return { el: id, grps: ['vert'], note: id === 'pieux-culees' ? 'Les 16 HA25 sont modélisés continus : 4, 4A, 5 et 5A sont représentés ensemble.' : '' };
-    return null;
-  }
-  if (id === 'pile-fut-semelle') {
-    const g = { 1: 'sem-inf-s', 2: 'sem-inf-t', 3: 'sem-sup-s', 4: 'sem-sup-t', 7: 'sem-epingle' }[n] || (n >= 8 && n <= 23 ? 'fut-vert' : n >= 24 && n <= 27 ? 'fut-cerce' : n >= 28 && n <= 31 ? 'fut-epingle' : null);
-    if (!g) return null;
-    const grouped = { 'fut-vert': '8 à 23', 'fut-cerce': '24 à 27', 'fut-epingle': '28 à 31' }[g];
-    return { el: id, grps: [g], note: grouped ? `La maquette regroupe les repères ${grouped}.` : n === 4 ? 'Les repères 4a et 4b sont représentés ensemble.' : '' };
-  }
-  if (id === 'pile-chevetre') {
-    if (n === 1) return { el: id, grps: ['chev-inf'] };
-    if (n >= 2 && n <= 5) return { el: id, grps: ['chev-sup'], note: 'La maquette regroupe les HA32 des repères 2 à 5.' };
-    if (r.d === 14 && n === 6) return { el: id, grps: ['chev-peau'] };
-    if (r.d === 14) return { el: id, grps: ['chev-cadre'], note: 'La maquette regroupe les cadres HA14.' };
-    return null;
-  }
-  if (id === 'predalles' || (id === 'hourdis' && n <= 12)) {
-    const m = ti === 0 ? 'm3' : 'm2', ty = n <= 3 ? 'pd1' : n <= 6 ? 'pd091' : n <= 9 ? 'pd066' : 'pd043';
-    return { el: 'predalles', grps: [`${m}:${ty}:${['trans', 'long', 'boucle'][(n - 1) % 3]}`] };
-  }
-  if (id === 'hourdis') {
-    const m = ti === 0 ? 'm3' : 'm2';
-    if (r.d === 16) return { el: id, grps: [`${m}:trans`], note: 'La maquette regroupe les HA16 transversaux du module.' };
-    if (r.d === 14) return { el: id, grps: [`${m}:long`], note: 'La maquette regroupe les HA14 longitudinaux du module.' };
-    return null;
-  }
-  return { el: id, dia: r.d, note: `La maquette ne distingue pas ce repère : toutes les barres ${r.t}${r.d} de l'élément sont mises en évidence.` };
+  if (E.id === 'precontrainte') return { el: E.id, grps: [`cable:${r.n}`] };
+  const el = E.id === 'hourdis' && /^\d+$/.test(r.rep) && +r.rep <= 12 ? 'predalles' : E.id;
+  const g = `r:${ti}:${r.rep}`;
+  return TAGS.some((t) => t.el === el && t.grp === g && t.n > 0) ? { el, grps: [g] } : null;
 }
 const predOf = (m) => (tg, d) => tg.el === m.el && (m.grps ? m.grps.includes(tg.grp) : d === m.dia);
 const C_HL = new THREE.Color(0xff8a00), C_DIM = new THREE.Color(0xc3ccd5);
@@ -2305,12 +2719,10 @@ function paintSteel(pred, scope, keep) {
   req();
   return { n, nIn: n, box };
 }
-const DEFAULT_SC = { 'pieux-culees': 'C0', 'pieux-p1-p2': 'P2', 'pieux-p3-p4': 'P4', 'pile-fut-semelle': 'P2', 'pile-chevetre': 'P2', culee: 'C0', 'dalle-transition': 'C0', poutre: 'S0B4', precontrainte: 'S0', entretoises: 'S0', hourdis: 'S0', predalles: 'S0' };
-function scopeFor(el) {
-  const sc = DR.info?.sc;
-  if (sc && DR.info?.el === el) return sc;
-  if (sc && el === 'precontrainte' && /^S\dB\d$/.test(sc)) return sc.slice(0, 2);
-  return DEFAULT_SC[el];
+function scopeFor(el, grp) {
+  const sc = DR.info?.sc, ok = (t) => t.el === el && t.grp === grp && t.n > 0;
+  if (sc) { const hit = TAGS.find((t) => ok(t) && (t.sc === sc || t.sc.startsWith(sc + '-') || (el === 'precontrainte' && sc.startsWith(t.sc)))); if (hit) return hit.sc; }
+  return TAGS.find(ok)?.sc ?? null;
 }
 const REP = { key: null, rows: [] };
 function clearRep() {
@@ -2339,7 +2751,7 @@ async function showRep3D(E, ti, ri, fly = true) {
   REP.key = `${E.id}:${ti}:${ri}`; REP.rows = [[ti, ri]];
   markRows();
   if (!m) { paintSteel(null); showChip(label, "Ce repère n'est pas représenté dans la maquette 3D : seuls les aciers principaux y sont modélisés."); return; }
-  const sc = scopeFor(m.el);
+  const sc = scopeFor(m.el, m.grps[0]);
   const res = paintSteel(predOf(m), sc, (tg) => tg.el === m.el || (m.el === 'poutre' && tg.el === 'precontrainte') || (m.el === 'precontrainte' && tg.el === 'poutre'));
   if (!res.n) { paintSteel(null); showChip(label, "Ce repère n'est pas représenté dans la maquette 3D : seuls les aciers principaux y sont modélisés."); return; }
   showChip(label, m.note || '');
@@ -2376,6 +2788,207 @@ $('#c3-next').addEventListener('click', () => { const L = COUPES3D[C3.el]; C3.i 
 $('#c3-exit').addEventListener('click', () => exitCoupe());
 $('#c3-plan').addEventListener('click', () => { const E = ELS[C3.el], c = COUPES3D[C3.el][C3.i]; if (E && c.ref >= 0) openLightbox(gallery(E), c.ref); });
 $('#rep-clear').addEventListener('click', clearRep);
+
+
+/* =====================================================================
+   Contrôle maquette / dossier, façonnage 3D et cotations de coffrage
+   ===================================================================== */
+function verifRow(E, ti, r) {
+  if (!steelBuilt || E.id === 'precontrainte') return null;
+  const m = rowMatch(E, ti, r);
+  const sh = facOf(E.id, ti, r.rep), Ld = sh ? shapeLen(sh) : null;
+  if (!m) return { ok: false, inst: 0, n: 0, Ld };
+  const byS = {};
+  for (const t of TAGS) if (t.el === m.el && t.grp === m.grps[0]) byS[t.sc] = (byS[t.sc] || 0) + t.n;
+  const scs = Object.keys(byS), ok = scs.length > 0 && scs.every((s) => byS[s] === r.tot);
+  return { ok, inst: scs.length, n: scs.length ? byS[scs[0]] : 0, Ld, how: PLACE[`${m.el}|${ti}|${r.rep}`] || 'releve' };
+}
+function verifCell(E, ti, r) {
+  const v = verifRow(E, ti, r);
+  if (!v) return '<td class="n vf">—</td>';
+  const Lp = r.lu, dL = v.Ld && Lp ? (v.Ld - Lp) / Lp : 0;
+  const lTxt = v.Ld ? `<small>cotes ${nf(v.Ld)} m${Math.abs(dL) > 0.08 ? ' ⚠' : ''}</small>` : '';
+  const how = v.how === 'interprete' ? '<small class="int">position interprétée</small>' : '';
+  return v.ok ? `<td class="n vf"><span class="okv">✓ ${v.n}</span><small>× ${v.inst} élém.</small>${lTxt}${how}</td>`
+    : `<td class="n vf"><span class="kov">✗ ${v.n} / ${nf(r.tot, 0)}</span>${lTxt}</td>`;
+}
+function verifSummary(E) {
+  if (E.id === 'precontrainte') return '';
+  if (!steelBuilt) return '<div class="vsum"><p>Le contrôle compare chaque repère de la maquette 3D à la nomenclature du dossier (nombre de barres par élément, longueur développée depuis les cotes du croquis).</p><button type="button" class="btn" id="vf-run">Générer le ferraillage et contrôler</button></div>';
+  let ok = 0, n = 0, intp = 0;
+  E.nomenclatures.forEach((nm, ti) => nm.rows.forEach((r) => { const v = verifRow(E, ti, r); if (!v) return; n++; if (v.ok) ok++; if (v.how === 'interprete') intp++; }));
+  return `<div class="vsum ${ok === n ? 'good' : ''}"><p><b>Contrôle maquette / dossier : ${ok} repère${ok > 1 ? 's' : ''} conforme${ok > 1 ? 's' : ''} sur ${n}.</b> Pour chaque élément de l'ouvrage, la maquette contient exactement le nombre de barres de la nomenclature, façonnées avec les cotes du croquis.${intp ? ` ${intp} repère${intp > 1 ? 's sont posés' : ' est posé'} à une position interprétée (le plan ne la cote pas).` : ''}</p></div>`;
+}
+
+/* ---------- Façonnage 3D d'un repère ---------- */
+const FV = { r: null, scene: null, cam: null, ctl: null, grp: null, labels: [], raf: 0 };
+function fvInit() {
+  const box = $('#fv-canvas');
+  FV.r = new THREE.WebGLRenderer({ antialias: true });
+  FV.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  box.appendChild(FV.r.domElement);
+  FV.scene = new THREE.Scene(); FV.scene.background = new THREE.Color(0xffffff);
+  FV.cam = new THREE.PerspectiveCamera(32, 1, 0.005, 200);
+  FV.ctl = new OrbitControls(FV.cam, FV.r.domElement); FV.ctl.enableDamping = true;
+  FV.ctl.addEventListener('change', fvDraw);
+  FV.scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.0));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(2, 3, 4); FV.scene.add(dl);
+  FV.grp = new THREE.Group(); FV.scene.add(FV.grp);
+  new ResizeObserver(fvSize).observe(box);
+  const loop = () => { FV.raf = requestAnimationFrame(loop); if (FV.ctl.update()) fvDraw(); };
+  loop();
+}
+function fvSize() { const b = $('#fv-canvas'); if (!b.clientWidth) return; FV.r.setSize(b.clientWidth, b.clientHeight, false); FV.cam.aspect = b.clientWidth / b.clientHeight; FV.cam.updateProjectionMatrix(); fvDraw(); }
+function fvDraw() {
+  if (!FV.r) return;
+  FV.r.render(FV.scene, FV.cam);
+  const b = $('#fv-canvas'), w = b.clientWidth, h = b.clientHeight, v = new THREE.Vector3();
+  for (const L of FV.labels) { v.copy(L.p).project(FV.cam); L.el.style.transform = `translate(-50%, -50%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`; }
+}
+function facShow(f) {
+  const box = $('#lx-3d');
+  box.hidden = false; $('#lightbox').classList.add('split');
+  if (!FV.r) fvInit();
+  for (const L of FV.labels) L.el.remove();
+  FV.labels = [];
+  FV.grp.clear();
+  const sh = facOf(f.el, f.ti, f.rep);
+  if (!sh) { $('#fv-info').textContent = 'Façonnage non disponible pour ce repère.'; return; }
+  const pts = sh.map(([u, v]) => new THREE.Vector3(u, v, 0)), box3 = new THREE.Box3().setFromPoints(pts), c = box3.getCenter(new THREE.Vector3());
+  pts.forEach((p) => p.sub(c));
+  const r = Math.max(0.004, (f.d || 10) / 2000), col = new THREE.Color(DIA_COL[f.d] || 0x2a78b8);
+  const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.35 });
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], d = b.clone().sub(a), L = d.length(); if (L < 1e-5) continue;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 14), mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(up, d.normalize()); FV.grp.add(m);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), mat); s.position.copy(b); FV.grp.add(s);
+  }
+  // cotes : segments droits (en fusionnant les segments quasi alignés) et angles de pliage
+  const lab = (p, txt, cls) => { const el = document.createElement('div'); el.className = `fvl ${cls || ''}`; el.textContent = txt; $('#fv-canvas').appendChild(el); FV.labels.push({ el, p }); };
+  const runs = []; let cur = null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const d = pts[i + 1].clone().sub(pts[i]); const L = d.length(); if (L < 1e-5) continue; d.normalize();
+    if (cur && cur.dir.dot(d) > 0.9995) { cur.b = pts[i + 1]; cur.L += L; } else { cur = { a: pts[i], b: pts[i + 1], dir: d, L }; runs.push(cur); }
+  }
+  const span = box3.getSize(new THREE.Vector3()).length(), off = Math.max(0.02, span * 0.035);
+  const curvy = runs.length > 12;
+  runs.forEach((rn, i) => {
+    if (!curvy && rn.L >= 0.03) { const n = new THREE.Vector3(-rn.dir.y, rn.dir.x, 0); lab(rn.a.clone().add(rn.b).multiplyScalar(0.5).addScaledVector(n, off), nf(rn.L)); }
+    if (!curvy && i > 0) { const dev = Math.acos(THREE.MathUtils.clamp(runs[i - 1].dir.dot(rn.dir), -1, 1)) * 180 / Math.PI; if (dev > 2.5 && dev < 178) lab(rn.a.clone().addScaledVector(rn.dir, off * 0.4).add(new THREE.Vector3(0, 0, 0)), `${Math.round(180 - dev)}°`, 'ang'); }
+  });
+  const Ld = shapeLen(sh);
+  if (curvy) {
+    const bs = box3.getSize(new THREE.Vector3()), closed = pts[0].distanceTo(pts[pts.length - 1]) < 0.35 * Math.max(bs.x, bs.y) && pts.length > 20;
+    lab(new THREE.Vector3(0, -bs.y / 2 - off * 1.5, 0), closed ? `Ø ${nf(Math.min(bs.x, bs.y))} · L. dév. ${nf(Ld)}` : `${nf(bs.x)} × ${nf(bs.y)} · L. dév. ${nf(Ld)}`, '');
+  }
+  fvSize();
+  const sz = new THREE.Box3().setFromObject(FV.grp).getSize(new THREE.Vector3()), vf = THREE.MathUtils.degToRad(FV.cam.fov) / 2, hf = Math.atan(Math.tan(vf) * FV.cam.aspect);
+  const dist = Math.max((sz.y / 2 + 0.05) / Math.tan(vf), (sz.x / 2 + 0.05) / Math.tan(hf)) * 1.25 + 0.2;
+  FV.cam.position.set(dist * 0.12, dist * 0.18, dist); FV.ctl.target.set(0, 0, 0); FV.ctl.update();
+  const lp = f.lu ? ` · longueur du plan ${nf(f.lu)} m${f.star ? ' (moyenne)' : ''}` : '';
+  $('#fv-info').textContent = `Repère ${f.rep} · ${f.t}${f.d} · façonnage reconstruit avec les cotes du croquis : développé ${nf(Ld)} m${lp}. L'écart correspond aux crochets et aux déductions de pliage.`;
+  fvSize();
+}
+function facHide() { $('#lx-3d').hidden = true; $('#lightbox').classList.remove('split'); }
+
+/* ---------- Cotations de coffrage ---------- */
+const CT = { lines: null, labels: [] };
+function clearCotes() {
+  if (CT.lines) { G.annot.parent.remove(CT.lines); CT.lines.geometry.dispose(); CT.lines = null; }
+  for (const L of CT.labels) L.el.remove();
+  CT.labels = []; req();
+}
+function cotesOf(info) {
+  const out = [], t = info?.t || '', el = info?.el, sc = info?.sc;
+  const D = (a, b, off, txt) => out.push({ a, b, off, txt }), LV = (p, txt) => out.push({ p, txt });
+  const sup = SUP.find((x) => x.id === sc) || SUP.find((x) => sc && sc.startsWith(x.id));
+  if (/^Pieux/.test(t) && sup) {
+    if (sup.kind === 'pile') { const s = sup.s;
+      D([s - 1.8, sup.zp, 4.2], [s - 1.8, sup.z3, 4.2], [0, 0, 1.2], `L = ${nf(sup.z3 - sup.zp)}`);
+      D([s - 2.4, sup.z3 - 1, 3.6], [s - 1.2, sup.z3 - 1, 3.6], [0, 0, 0.9], 'Ø 1,20');
+      D([s - 1.8, sup.z3 - 0.4, -4.4], [s + 1.8, sup.z3 - 0.4, -4.4], [0, 0, -0.8], '3,60');
+      D([s + 2.6, sup.z3 - 0.4, -3.6], [s + 2.6, sup.z3 - 0.4, 0], [0.8, 0, 0], '3,60'); D([s + 2.6, sup.z3 - 0.4, 0], [s + 2.6, sup.z3 - 0.4, 3.6], [0.8, 0, 0], '3,60');
+      LV([s + 1.8, sup.z3, 3.6], `Recépage ${fr(sup.z3, 3)}`); LV([s + 1.8, sup.zp, 3.6], `Pointe ${fr(sup.zp, 3)}`);
+    } else { const s = sup.s;
+      D([s, sup.z3, 6.8], [s, sup.z2, 6.8], [0, 0, 1.2], `L = ${nf(sup.z2 - sup.z3)}`);
+      D([s - 0.6, sup.z2 - 1, 6.2], [s + 0.6, sup.z2 - 1, 6.2], [0, 0, 0.9], 'Ø 1,20');
+      for (let i = 0; i < 4; i++) D([s + 1, sup.z2 - 0.4, TB[i]], [s + 1, sup.z2 - 0.4, TB[i + 1]], [0.8, 0, 0], '3,10');
+      LV([s, sup.z2, -6.2], `Recépage ${fr(sup.z2, 3)}`); LV([s, sup.z3, -6.2], `Pointe ${fr(sup.z3, 3)}`);
+    }
+  } else if (/^Semelle|^Béton de propreté — pile/.test(t) && sup) { const s = sup.s;
+    D([s - 3, sup.z3, 4.8], [s + 3, sup.z3, 4.8], [0, 0, 1.2], '6,00'); D([s + 3, sup.z3, -4.8], [s + 3, sup.z3, 4.8], [1.2, 0, 0], '9,60');
+    D([s + 3, sup.z3, 4.8], [s + 3, sup.z2, 4.8], [0.9, 0, 0.6], '1,70'); D([s + 3.1, sup.z3 - 0.1, -4.9], [s + 3.1, sup.z3, -4.9], [0.6, 0, 0], '0,10');
+    LV([s - 3, sup.z2, -4.8], `Arase ${fr(sup.z2, 3)}`); LV([s - 3, sup.z3, -4.8], `Fond ${fr(sup.z3, 3)}`);
+  } else if (/^Fût/.test(t) && sup) { const s = sup.s, zm = sup.z2 + 3;
+    D([s - 1.175, sup.z1 - 0.2, 1.75], [s + 1.175, sup.z1 - 0.2, 1.75], [0, 0, 1.0], '2,35'); D([s + 1.175, sup.z1 - 0.2, -1.75], [s + 1.175, sup.z1 - 0.2, 1.75], [1.0, 0, 0], '3,50');
+    D([s + 1.175, sup.z2, 1.75], [s + 1.175, sup.z1, 1.75], [0.9, 0, 0.5], '6,00'); D([s + 0.775, zm, 0], [s + 1.175, zm, 0], [0, 0.5, 0], '0,40');
+    D([s - 1.175, zm, 0.575], [s - 1.175, zm, -0.575], [-0.6, 0, 0], '1,15'); LV([s, sup.z1, 1.75], `Z1 ${fr(sup.z1, 3)}`); LV([s, sup.z2, 1.75], `Z2 ${fr(sup.z2, 3)}`);
+  } else if (/^Chevêtre de la pile|^Butées de sécurité — pile/.test(t) && sup) { const s = sup.s, z1 = sup.z1, top = (x) => z1 + 2.675 - 0.025 * Math.abs(x);
+    D([s + 1.325, z1 + 1.5, -7], [s + 1.325, z1 + 1.5, 7], [1.4, 0, 0], '14,00'); D([s - 1.325, top(7), 7], [s + 1.325, top(7), 7], [0, 0, 1.0], '2,65');
+    D([s + 1.325, z1, 0], [s + 1.325, top(0), 0], [1.0, 0, 0], '2,675'); D([s + 1.325, z1 + 1.5, 7], [s + 1.325, top(7), 7], [1.0, 0, 0.6], '1,00');
+    D([s + 1.325, z1, -1.85], [s + 1.325, z1, 1.85], [0.8, -0.4, 0], '3,70'); D([s + 1.325, z1, 1.85], [s + 1.325, z1, 7], [0.8, -0.4, 0], '5,15');
+    D([s - 1.325, z1, 7.2], [s - 1.325, z1 + 1.5, 7.2], [0, 0, 0.8], '1,50'); D([s, top(2.25) + 0.6, 0.849], [s, top(2.25) + 0.6, 2.25], [0, 0.4, 0], '1,401');
+    LV([s, z1, -1.85], `Z1 ${fr(z1, 3)}`); LV([s, top(0), 0], `Dessus ${fr(top(0), 3)}`);
+  } else if (/^Chevêtre de la culée|^Butées de sécurité — culée|^Pieux forés — culée/.test(t) && sup) { const C = sup, U = (u) => C.s + C.dir * u, z2 = C.z2;
+    D([U(-1.4), z2, 7.2], [U(0.7), z2, 7.2], [0, 0, 0.8], '2,10'); D([U(0.7), z2, -7], [U(0.7), z2, 7], [C.dir * 1.2, 0, 0], '14,00');
+    D([U(0.7), z2, 7], [U(0.7), z2 + 1.5, 7], [C.dir * 0.8, 0, 0.5], '1,50'); D([U(0.7), z2, 0], [U(0.7), z2 + 1.675, 0], [C.dir * 0.8, 0, 0], '1,675');
+    LV([U(0.7), z2 + 1.675, 0], `Z1 ${fr(C.z1, 3)}`); LV([U(0.7), z2, -7], `Z2 ${fr(z2, 3)}`);
+  } else if (/^Mur garde-grève|^Murs en retour|^Dalle de transition/.test(t) && sup) { const C = sup, U = (u) => C.s + C.dir * u, z2 = C.z2, zg = ZLR(U(-0.9)) - 0.065;
+    if (/garde-grève/.test(t)) { D([U(-1.4), zg + 0.2, 6.7], [U(-1.1), zg + 0.2, 6.7], [0, 0.4, 0], '0,30'); D([U(-1.1), zg + 0.2, 6.7], [U(-0.67), zg + 0.2, 6.7], [0, 0.4, 0], '0,43');
+      D([U(-1.4), z2 + 1.49, 6.9], [U(-1.4), zg, 6.9], [-C.dir * 0.8, 0, 0], nf(zg - z2 - 1.49)); D([U(-1.7), zg - 0.95, 6.5], [U(-1.4), zg - 0.95, 6.5], [0, -0.4, 0], '0,30 (corbeau)'); D([U(-1.4), zg, -6.7], [U(-1.4), zg, 6.7], [-C.dir * 0.8, 0.3, 0], '13,40'); }
+    if (/Murs/.test(t)) { D([U(-0.67), ZLR(U(-0.67)) + 0.3, 7], [U(-5.67), ZLR(U(-5.67)) + 0.3, 7], [0, 0.6, 0], '5,00'); D([U(-3), ZLR(U(-3)) + 0.2, 6.7], [U(-3), ZLR(U(-3)) + 0.2, 7.0], [0, 0.5, 0], '0,30');
+      D([U(-0.67), z2, 7.4], [U(-0.67), ZLR(U(-0.67)) + 0.13, 7.4], [0, 0, 0.8], nf(ZLR(U(-0.67)) + 0.13 - z2)); }
+    if (/Dalle/.test(t)) { const zd = (u) => zg - 0.35 - 0.05 * (-1.4 - u);
+      D([U(-1.4), zd(-1.4), 6.5], [U(-4.4), zd(-4.4), 6.5], [0, 0.5, 0.6], '3,00'); D([U(-4.4), zd(-4.4), -6.5], [U(-4.4), zd(-4.4), 6.5], [-C.dir * 0.8, 0.2, 0], '13,00');
+      D([U(-4.4), zd(-4.4) - 0.3, 6.5], [U(-4.4), zd(-4.4), 6.5], [-C.dir * 0.6, 0, 0.4], '0,30'); LV([U(-2.9), zd(-2.9), 6.5], 'Pente 5 %'); }
+  } else if (/^Poutre VIPP/.test(t) && sc) { const k = +sc[1], j = +sc[3], [a, b] = SPANS[k], sm = (a + b) / 2, tb = TB[j], yb = (s) => beamBot(s, tb);
+    D([a - 0.6, yb(a - 0.6), tb + 1.2], [b + 0.6, yb(b + 0.6), tb + 1.2], [0, -0.8, 0], '38,20'); D([a, yb(a) - 0.2, tb + 1.2], [b, yb(b) - 0.2, tb + 1.2], [0, -1.6, 0], '37,00 (portée)');
+    D([sm, yb(sm), tb + 0.95], [sm, yb(sm) + 2, tb + 0.95], [0, 0, 0.6], '2,00'); D([sm, yb(sm) + 2, tb - 0.8], [sm, yb(sm) + 2, tb + 0.8], [0, 0.5, 0], '1,60');
+    D([sm, yb(sm), tb - 0.4], [sm, yb(sm), tb + 0.4], [0, -0.45, 0], '0,80'); D([sm, yb(sm) + 1.2, tb - 0.125], [sm, yb(sm) + 1.2, tb + 0.125], [-0.6, 0, 0], '0,25');
+    D([sm, yb(sm), tb - 0.6], [sm, yb(sm) + 0.2, tb - 0.6], [0, 0, -0.5], '0,20'); D([sm, yb(sm) + 0.2, tb - 0.6], [sm, yb(sm) + 0.62, tb - 0.6], [0, 0, -0.5], '0,42');
+    D([sm, yb(sm) + 1.7, tb - 0.95], [sm, yb(sm) + 1.85, tb - 0.95], [0, 0, -0.5], '0,15'); D([b - 0.6, yb(b) + 1.2, tb - 0.2], [b - 0.6, yb(b) + 1.2, tb + 0.2], [0.6, 0, 0], '0,40 (about)');
+    if (j < 4) D([sm + 5, yb(sm) + 2.05, tb], [sm + 5, yb(sm) + 2.05, TB[j + 1]], [0, 0.6, 0], '3,10 (entraxe)');
+  } else if (/^Entretoises/.test(t) && sc) { const k = +sc[1], c = SPANS[k][0], z = ZLR(c) + slabBotDz(0);
+    D([c - 0.2, z - 1.46, 1.55], [c + 0.2, z - 1.46, 1.55], [0, -0.4, 0], '0,40'); D([c + 0.2, z - 1.46, 1.55], [c + 0.2, z, 1.55], [0.6, 0, 0], '1,46');
+    D([c + 0.2, z - 1.46, TB[2] + 0.8], [c + 0.2, z - 1.46, TB[3] - 0.8], [0.5, -0.3, 0], '1,50'); D([c - 0.6, z - 1.6, 0], [c, z - 1.6, 0], [0, -0.4, 0], '0,60 (about)');
+  } else if (/^Hourdis/.test(t)) { const s = 18.5;
+    D([s, ZLR(s) + slabTopDz(7), -6.92], [s, ZLR(s) + slabTopDz(7), 6.92], [0, 0.8, 0], '14,00'); D([s, ZLR(s) + slabBotDz(6.92), 6.92], [s, ZLR(s) + slabTopDz(6.92), 6.92], [0, 0, 0.6], '0,20');
+    LV([s, ZLR(s), 3], 'Dévers 2,5 %'); D([s, ZLR(s) + slabBotDz(1.55), TB[2] + 0.8], [s, ZLR(s) + slabBotDz(1.55), TB[3] - 0.8], [0, -0.3, 0], '1,50 (prédalle)');
+  } else if (/^Prédalles/.test(t)) { const s0 = 10, tc = 1.55, z = predTop(s0, tc);
+    D([s0, z, tc - 0.8], [s0, z, tc + 0.8], [0, 0.35, 0], '1,60'); D([s0, z, tc + 0.8], [s0 + 1, z, tc + 0.8], [0, 0.35, 0], '1,00'); D([s0, z - 0.06, tc + 0.85], [s0, z, tc + 0.85], [0, 0, 0.4], '0,06');
+  } else if (/^Appareils d'appui/.test(t) && sup) { const s = sup.kind === 'pile' ? sup.s + sup.half : sup.s, tb = TB[2], zb = beamBot(s, tb);
+    D([s - 0.175, zb - 0.116, tb + 0.4], [s + 0.175, zb - 0.116, tb + 0.4], [0, 0, 0.5], '0,35'); D([s + 0.3, zb - 0.116, tb - 0.225], [s + 0.3, zb - 0.116, tb + 0.225], [0.5, 0, 0], '0,45');
+    D([s + 0.3, zb - 0.116, tb + 0.3], [s + 0.3, zb, tb + 0.3], [0.5, 0, 0], '0,116');
+  } else if (/^Chaussée|^Trottoirs|^Corniches|^Garde-corps|^Fourreaux|^Gargouilles|^Joints/.test(t)) { const s = 18.5, z = ZLR(s) + 0.3;
+    D([s, z, -5.5], [s, z, -3.5], [0, 0.5, 0], '2,00'); D([s, z, -3.5], [s, z, 0], [0, 0.5, 0], '3,50'); D([s, z, 0], [s, z, 3.5], [0, 0.5, 0], '3,50'); D([s, z, 3.5], [s, z, 5.5], [0, 0.5, 0], '2,00');
+    D([s, z, 5.5], [s, z, 7], [0, 0.5, 0], '1,50'); D([s, z, -7], [s, z, -5.5], [0, 0.5, 0], '1,50'); D([s, ZLR(s) + 0.13, 7.0], [s, ZLR(s) + 1.13, 7.0], [0, 0, 0.5], '1,00 (garde-corps)');
+    D([s, ZLR(s) - 0.7, 6.62], [s, ZLR(s) - 0.7, 7.0], [0, -0.3, 0], '0,38 (corniche)');
+  }
+  return out;
+}
+function showCotes(info) {
+  clearCotes();
+  if (mode !== 'coffrage' || !info) return [];
+  const specs = cotesOf(info), pos = [];
+  const seg = (a, b) => pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+  const lab = (p, txt, cls) => { const el = document.createElement('div'); el.className = `lb ${cls}`; el.textContent = txt; el.hidden = true; $('#labels').appendChild(el); CT.labels.push({ el, pos: p, max: Infinity, sel: true }); };
+  for (const c of specs) {
+    if (c.p) { lab(W(...c.p), c.txt, 'lvl'); continue; }
+    const a = W(...c.a), b = W(...c.b), off = new THREE.Vector3(c.off[0], c.off[1], c.off[2]), n = off.clone().normalize();
+    const a2 = a.clone().add(off), b2 = b.clone().add(off);
+    seg(a.clone().addScaledVector(n, 0.08), a2.clone().addScaledVector(n, 0.15)); seg(b.clone().addScaledVector(n, 0.08), b2.clone().addScaledVector(n, 0.15)); seg(a2, b2);
+    const tk = b2.clone().sub(a2).normalize().add(n).normalize().multiplyScalar(Math.min(0.15, a.distanceTo(b) * 0.15));
+    seg(a2.clone().sub(tk), a2.clone().add(tk)); seg(b2.clone().sub(tk), b2.clone().add(tk));
+    lab(a2.clone().add(b2).multiplyScalar(0.5), c.txt, 'dim sel');
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  CT.lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xc9372c, depthTest: false })); CT.lines.renderOrder = 10; CT.lines.raycast = () => {};
+  G.annot.parent.add(CT.lines);
+  req();
+  return specs;
+}
 
 let lastMid = 0;
 renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });

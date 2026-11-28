@@ -23,6 +23,13 @@ d'exécution (plans PE-03 à PE-17, notes de calcul).
 - **Coupes en 3D** (onglet *Détails*) : 74 coupes du plan reproduites dans la maquette, qui est coupée au droit de chacune, avec la vue du plan correspondante à côté.
 - **Nomenclature en 3D** : le bouton « 3D » d'un repère met ses barres en évidence dans la maquette, dans la cage d'un élément.
 - **Clic sur une barre** en mode Ferraillage : la ligne de son repère est marquée dans la nomenclature.
+- **Ferraillage du dossier** : chaque repère des nomenclatures (370 repères, hors câbles) est façonné en 3D à partir
+  des cotes de son croquis et posé avec le nombre de barres de la nomenclature, pour chaque élément de l'ouvrage
+  (34 pieux, 4 piles, 4 chevêtres, 2 culées, 2 dalles de transition, 25 poutres, 10 entretoises, 2 modules d'hourdis,
+  768 prédalles, 2 corniches). Colonne « Maquette 3D » de la nomenclature : contrôle automatique maquette / dossier.
+- **Façonnage 3D** : un clic sur un croquis ouvre le croquis du plan à côté de la barre en 3D, avec ses cotes et ses angles.
+- **Cotations de coffrage** : en mode Coffrage, un clic sur un élément affiche toutes ses cotes dans la maquette
+  et les liste dans sa fiche.
 - **Liste « Dossier des éléments »** dans le panneau : ouvre la fiche et met l'élément en évidence dans la maquette.
 - **Navigation souris façon AutoCAD** :
   - molette : zoom au curseur ;
