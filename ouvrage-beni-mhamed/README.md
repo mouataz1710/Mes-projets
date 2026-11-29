@@ -11,6 +11,7 @@ d'exécution (plans PE-03 à PE-17, notes de calcul).
 | `elements/` | Dossier des éléments : une fiche par élément avec ses vues de détail et sa nomenclature |
 | `Fiche_reception_ferraillage_poutres_VIPP.docx` | Fiche de réception du ferraillage des poutres |
 | `Fiches_reception_ferraillage_elements.docx` | Fiches de réception du ferraillage de tous les éléments (13 fiches, même mise en forme) |
+| `Dossier_reception_ferraillage_Pont_Beni_Mhamed.docx` | Dossier administratif de réception du ferraillage : page de garde, 13 fiches FR-FER-01 à 13 avec en-tête Royaume du Maroc / ministère, logos des intervenants, infos du marché TA/29/2018, procès-verbal, visas et cachets |
 
 ## Maquette 3D
 
