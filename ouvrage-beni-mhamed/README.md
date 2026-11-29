@@ -10,6 +10,7 @@ d'exécution (plans PE-03 à PE-17, notes de calcul).
 | `index.html` | Maquette 3D interactive (structure, coffrage, ferraillage, précontrainte) |
 | `elements/` | Dossier des éléments : une fiche par élément avec ses vues de détail et sa nomenclature |
 | `Fiche_reception_ferraillage_poutres_VIPP.docx` | Fiche de réception du ferraillage des poutres |
+| `Fiches_reception_ferraillage_elements.docx` | Fiches de réception du ferraillage de tous les éléments (13 fiches, même mise en forme) |
 
 ## Maquette 3D
 
